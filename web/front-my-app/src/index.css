@@ -1,0 +1,10 @@
+/* CRA baseline — theme.css + App.css own typography */
+body {
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+code {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+}

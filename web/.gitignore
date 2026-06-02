@@ -1,0 +1,6 @@
+node_modules/
+landing/node_modules/
+landing/.next/
+front-my-app/node_modules/
+front-my-app/build/
+landing/.env*.local
