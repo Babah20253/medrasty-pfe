@@ -1,6 +1,8 @@
 import React from 'react';
 import InstitutionsTablePage from './InstitutionsTablePage';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function UniversitesPage() {
-  return <InstitutionsTablePage type="university" title="Universités" />;
+  const { t } = useLanguage();
+  return <InstitutionsTablePage type="university" title={t('ui.inst.universities')} />;
 }

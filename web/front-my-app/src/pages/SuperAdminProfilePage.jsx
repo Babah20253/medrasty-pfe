@@ -1,129 +1,130 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useLanguage } from '../context/LanguageContext';
 import { useToast } from '../context/ToastContext';
+import { useMe } from '../context/MeContext';
 import GlassCard from '../components/GlassCard';
 import ProfileAvatarUpload from '../components/ProfileAvatarUpload';
-
-const PROFILE_KEY = 'medrasty_admin_profile';
-
-const loadProfile = () => {
-  try {
-    const raw = localStorage.getItem(PROFILE_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch (_) {}
-  return { name: 'Admin Medrasty', phone: '', role: 'Super Administrateur', institution: 'Medrasty' };
-};
-
-function ProfileRow({ label, value }) {
-  return (
-    <div className="profile-dl__row">
-      <dt>{label}</dt>
-      <dd>{value || '—'}</dd>
-    </div>
-  );
-}
+import { apiGet, apiPatch, getCurrentUserId } from '../utils/api';
 
 export default function SuperAdminProfilePage() {
+  const { t } = useLanguage();
   const { addToast } = useToast();
-  const [profile, setProfile] = useState(loadProfile);
-  const [editing, setEditing] = useState(false);
-  const [form, setForm] = useState(profile);
-  const [errors, setErrors] = useState({});
+  const { refreshMe } = useMe();
+  const navigate = useNavigate();
 
-  const validate = () => {
-    const e = {};
-    if (!form.name.trim()) e.name = 'Le nom est requis.';
-    return e;
+  const userId = getCurrentUserId();
+  const [profile, setProfile] = useState({ id: userId, phone: '', full_name: '' });
+  const [loadingProfile, setLoadingProfile] = useState(true);
+
+  const [editingName, setEditingName] = useState(false);
+  const [name, setName] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!userId) { setLoadingProfile(false); return; }
+    apiGet(`/api/accounts/users/${userId}/`)
+      .then((data) => {
+        if (data) setProfile({ id: data.id, phone: data.phone || '', full_name: data.full_name || '' });
+      })
+      .catch(() => {})
+      .finally(() => setLoadingProfile(false));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const saveName = async (e) => {
+    e.preventDefault();
+    if (!name.trim()) return;
+    setSaving(true);
+    try {
+      await apiPatch(`/api/accounts/users/${userId}/profile/`, { full_name: name.trim() });
+      await refreshMe();
+      setProfile((p) => ({ ...p, full_name: name.trim() }));
+      addToast(t('profile.nameUpdated'));
+      setEditingName(false);
+    } catch (err) {
+      addToast(err?.message || t('profile.updateError'), 'error');
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const save = () => {
-    const e = validate();
-    if (Object.keys(e).length) { setErrors(e); return; }
-    const updated = { ...profile, name: form.name.trim() };
-    localStorage.setItem(PROFILE_KEY, JSON.stringify(updated));
-    setProfile(updated);
-    setEditing(false);
-    setErrors({});
-    addToast('Profil mis à jour avec succès.');
-  };
+  const displayName  = profile.full_name || profile.phone || 'Super Admin';
+  const avatarLetter = displayName[0].toUpperCase();
 
-  const cancelEdit = () => {
-    setForm(profile);
-    setEditing(false);
-    setErrors({});
-  };
-
-  const avatarLetter = (profile.name || 'A')[0].toUpperCase();
+  if (loadingProfile) {
+    return <div className="page"><p style={{ color: 'var(--text-muted)', padding: '2rem' }}>{t('profile.loading')}</p></div>;
+  }
 
   return (
     <div className="page">
       <header className="page-header">
         <div>
-          <h1>Mon profil</h1>
-          <p className="page-header__sub">Informations du compte Super Administrateur</p>
+          <h1>{t('profile.title')}</h1>
+          <p className="page-header__sub">{t('profile.subtitle')}</p>
         </div>
-        {!editing && (
-          <button
-            type="button"
-            className="btn btn--primary"
-            onClick={() => { setForm(profile); setEditing(true); }}
-          >
-            Modifier
-          </button>
-        )}
       </header>
 
       <div className="profile-layout">
-        {/* Avatar card */}
+        {/* ── Carte avatar ── */}
         <GlassCard className="profile-avatar-card">
-          <ProfileAvatarUpload letter={avatarLetter} storageKey="medrasty_admin_photo" />
-          <p className="profile-avatar-name">{profile.name}</p>
-          <span className="badge badge--ok" style={{ marginTop: '0.25rem' }}>{profile.role}</span>
-          <p className="profile-avatar-inst">{profile.institution}</p>
+          <ProfileAvatarUpload letter={avatarLetter} />
+          <p className="profile-avatar-name">{displayName}</p>
+          <span className="badge badge--ok" style={{ marginTop: '0.25rem' }}>{t('profile.superAdmin')}</span>
         </GlassCard>
 
-        {/* Info card */}
+        {/* ── Carte informations ── */}
         <GlassCard className="profile-info-card">
-          {editing ? (
-            <>
-              <h2 className="profile-info-title">Modifier le profil</h2>
-              <div className="form-grid">
-                <label className="field">
-                  <span>Nom complet</span>
-                  <input
-                    value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    placeholder="Votre nom complet"
-                  />
-                  {errors.name && <span className="field-error">{errors.name}</span>}
-                </label>
-                <label className="field">
-                  <span>Téléphone <span className="field-readonly-badge">lecture seule</span></span>
-                  <input value={profile.phone || '—'} readOnly disabled />
-                </label>
-              </div>
-              <div className="wizard-actions" style={{ marginTop: '1.25rem' }}>
-                <button type="button" className="btn btn--ghost" onClick={cancelEdit}>
-                  Annuler
+          <h2 className="profile-info-title">{t('profile.personalInfo')}</h2>
+          <dl className="profile-dl">
+
+            {/* Nom — inline edit */}
+            <div className="profile-dl__row">
+              <dt>{t('profile.fullName')}</dt>
+              <dd>
+                {editingName ? (
+                  <form onSubmit={saveName} style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
+                    <input
+                      className="search-input"
+                      style={{ flex: 1, minWidth: 0 }}
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      autoFocus
+                    />
+                    <button type="submit" className="btn btn--primary btn--sm" disabled={saving}>{saving ? t('profile.saving') : t('profile.saveBtn')}</button>
+                    <button type="button" className="btn btn--ghost btn--sm" onClick={() => setEditingName(false)} disabled={saving}>{t('common.cancel')}</button>
+                  </form>
+                ) : (
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                    {profile.full_name || '—'}
+                    <button type="button" className="btn btn--ghost btn--sm" style={{ padding: '0.15rem 0.5rem', fontSize: '0.75rem' }} onClick={() => { setName(profile.full_name || ''); setEditingName(true); }}>
+                      {t('profile.editBtn')}
+                    </button>
+                  </span>
+                )}
+              </dd>
+            </div>
+
+            {/* Téléphone */}
+            <div className="profile-dl__row">
+              <dt>{t('common.phone')}</dt>
+              <dd style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                {profile.phone || '—'}
+                <button type="button" className="btn btn--ghost btn--sm" style={{ padding: '0.15rem 0.5rem', fontSize: '0.75rem' }} onClick={() => navigate('/admin/changer-telephone')}>
+                  {t('profile.editBtn')}
                 </button>
-                <button type="button" className="btn btn--primary" onClick={save}>
-                  Enregistrer
-                </button>
-              </div>
-            </>
-          ) : (
-            <>
-              <h2 className="profile-info-title">Informations personnelles</h2>
-              <dl className="profile-dl">
-                <ProfileRow label="Nom complet" value={profile.name} />
-                <ProfileRow label="Téléphone" value={profile.phone} />
-                <div className="profile-dl__row">
-                  <dt>Rôle</dt>
-                  <dd><span className="badge badge--ok">{profile.role}</span></dd>
-                </div>
-                <ProfileRow label="Institution" value={profile.institution} />
-              </dl>
-            </>
-          )}
+              </dd>
+            </div>
+
+            <div className="profile-dl__row">
+              <dt>{t('profile.role')}</dt>
+              <dd><span className="badge badge--ok">{t('profile.superAdmin')}</span></dd>
+            </div>
+          </dl>
+
+          <hr style={{ margin: '1.25rem 0', borderColor: 'var(--border-color,rgba(0,0,0,0.08))' }} />
+          <button type="button" className="btn btn--ghost" onClick={() => navigate('/admin/changer-mot-de-passe')}>
+            {t('profile.changePassword')}
+          </button>
         </GlassCard>
       </div>
     </div>

@@ -2,6 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMedrasty } from '../../context/MedrastyContext';
 import { useToast } from '../../context/ToastContext';
+import { useLanguage } from '../../context/LanguageContext';
+import UniversitySelect from './UniversitySelect';
 import GlassCard from '../../components/GlassCard';
 
 const EMPTY_UNIV = {
@@ -24,7 +26,7 @@ function StepRow({ label, value, done }) {
   );
 }
 
-function DepSelect({ label, value, onChange, options, disabled, placeholder = '— Sélectionner —' }) {
+function DepSelect({ label, value, onChange, options, disabled, placeholder }) {
   return (
     <label className="field">
       <span>{label}</span>
@@ -45,12 +47,13 @@ export default function MatieresManagePage() {
     addSubject,
   } = useMedrasty();
   const { addToast } = useToast();
+  const { t } = useLanguage();
 
   const [mode, setMode] = useState('university');
   const [univ, setUniv] = useState(EMPTY_UNIV);
   const [school, setSchool] = useState(EMPTY_SCHOOL);
+  const [loading, setLoading] = useState(false);
 
-  /* ——— Lookups ——— */
   const findInst  = (id) => institutions.find((i) => i.id === Number(id));
   const findDept  = (id) => departments.find((d) => d.id === Number(id));
   const findSpec  = (id) => specialities.find((s) => s.id === Number(id));
@@ -59,7 +62,6 @@ export default function MatieresManagePage() {
   const findPer   = (id) => periods.find((p) => p.id === Number(id));
   const findMod   = (id) => modules.find((m) => m.id === Number(id));
 
-  /* ——— Options université ——— */
   const univOptions   = useMemo(() => institutions.filter((i) => i.type === 'university'), [institutions]);
   const deptOptions   = useMemo(() => departments.filter((d) => d.institution_id === Number(univ.univ_id)), [departments, univ.univ_id]);
   const specOptions   = useMemo(() => specialities.filter((s) => s.department_id === Number(univ.dept_id)), [specialities, univ.dept_id]);
@@ -74,11 +76,9 @@ export default function MatieresManagePage() {
     (!univ.period_id || m.period_id     === Number(univ.period_id))
   ), [modules, univ]);
 
-  /* ——— Options école ——— */
   const schoolCycles = useMemo(() => cycles.filter((c) => c.institution_type === 'school'), [cycles]);
   const schoolLevels = useMemo(() => levels.filter((l) => l.cycle_id === Number(school.cycle_id)), [levels, school.cycle_id]);
 
-  /* ——— Setters en cascade ——— */
   const setU = (field, value, reset = []) => {
     setUniv((prev) => {
       const next = { ...prev, [field]: value };
@@ -94,128 +94,132 @@ export default function MatieresManagePage() {
     });
   };
 
-  const save = () => {
-    if (mode === 'university') {
-      if (!univ.module_id || !univ.name.trim()) {
-        addToast('Sélectionnez un module et saisissez un nom.'); return;
+  const save = async () => {
+    setLoading(true);
+    try {
+      if (mode === 'university') {
+        if (!univ.univ_id || !univ.dept_id || !univ.spec_id || !univ.cycle_id || !univ.level_id || !univ.period_id || !univ.module_id || !univ.name.trim()) {
+          addToast(t('createMatiere.errUnivFields')); return;
+        }
+        const selectedMod = findMod(univ.module_id);
+        await addSubject({
+          mode: 'university',
+          university_id: Number(univ.univ_id),
+          department_id: Number(univ.dept_id),
+          specialty_id: Number(univ.spec_id),
+          cycle_id: Number(univ.cycle_id),
+          level_id: selectedMod?.level_id || Number(univ.level_id),
+          period_id: selectedMod?.period_id || Number(univ.period_id),
+          module_id: Number(univ.module_id),
+          name: univ.name,
+          coefficient: Number(univ.coefficient) || 1,
+        });
+        addToast(t('createMatiere.saved'));
+        setUniv((prev) => ({ ...prev, name: '', coefficient: 1 }));
+      } else {
+        if (!school.cycle_id || !school.level_id || !school.name.trim()) {
+          addToast(t('createMatiere.errSchoolFields')); return;
+        }
+        await addSubject({
+          mode: 'school',
+          cycle_id: Number(school.cycle_id),
+          level_id: Number(school.level_id),
+          period_id: null,
+          module_id: null,
+          name: school.name,
+          coefficient: Number(school.coefficient) || 1,
+        });
+        addToast(t('createMatiere.saved'));
+        setSchool((prev) => ({ ...prev, name: '', coefficient: 1 }));
       }
-      const selectedMod = findMod(univ.module_id);
-      addSubject({
-        module_id: Number(univ.module_id),
-        level_id: selectedMod?.level_id || Number(univ.level_id),
-        period_id: selectedMod?.period_id || Number(univ.period_id) || null,
-        name: univ.name,
-        coefficient: Number(univ.coefficient) || 1,
-      });
-      addToast('Matière enregistrée.');
-      setUniv(EMPTY_UNIV);
-    } else {
-      if (!school.level_id || !school.name.trim()) {
-        addToast('Sélectionnez un niveau et saisissez un nom.'); return;
-      }
-      addSubject({
-        module_id: null,
-        level_id: Number(school.level_id),
-        period_id: null,
-        name: school.name,
-        coefficient: Number(school.coefficient) || 1,
-      });
-      addToast('Matière enregistrée.');
-      setSchool(EMPTY_SCHOOL);
+    } catch (err) {
+      addToast(err.message || t('createMatiere.errSave'));
+    } finally {
+      setLoading(false);
     }
   };
+
+  const sel = t('createMatiere.select');
 
   return (
     <div className="page">
       <header className="page-header">
         <div>
-          <h1>Nouvelle matière</h1>
-          <p className="page-header__sub">Formulaire hiérarchique — Université ou École</p>
+          <h1>{t('createMatiere.title')}</h1>
+          <p className="page-header__sub">{t('createMatiere.sub')}</p>
         </div>
-        <Link to="/matieres-liste" className="btn btn--ghost btn--sm">
-          Voir toutes les matières →
+        <Link to="/admin/matieres-liste" className="btn btn--ghost btn--sm">
+          {t('createMatiere.seeAll')}
         </Link>
       </header>
 
-      {/* ——— Sélecteur de mode ——— */}
       <div className="mode-tabs">
         <button
           type="button"
           className={`mode-tab ${mode === 'university' ? 'mode-tab--active' : ''}`}
           onClick={() => { setMode('university'); setUniv(EMPTY_UNIV); }}
         >
-          🎓 Université
+          {t('createMatiere.modeUniv')}
         </button>
         <button
           type="button"
           className={`mode-tab ${mode === 'school' ? 'mode-tab--active' : ''}`}
           onClick={() => { setMode('school'); setSchool(EMPTY_SCHOOL); }}
         >
-          🏫 École
+          {t('createMatiere.modeSchool')}
         </button>
       </div>
 
       <GlassCard className="hier-form">
         <h2 className="hier-form__title">
-          Nouvelle matière — {mode === 'university' ? 'Université' : 'École'}
+          {mode === 'university' ? t('createMatiere.formTitleUniv') : t('createMatiere.formTitleSchool')}
         </h2>
 
-        {/* ——— Université ——— */}
         {mode === 'university' && (
           <>
             <div className="hier-breadcrumb">
-              <StepRow label="Université" value={findInst(univ.univ_id)?.name}  done={!!univ.univ_id} />
-              <StepRow label="Département" value={findDept(univ.dept_id)?.name}  done={!!univ.dept_id} />
-              <StepRow label="Spécialité"  value={findSpec(univ.spec_id)?.name}  done={!!univ.spec_id} />
-              <StepRow label="Cycle"       value={findCycle(univ.cycle_id)?.name} done={!!univ.cycle_id} />
-              <StepRow label="Niveau"      value={findLevel(univ.level_id)?.name} done={!!univ.level_id} />
-              <StepRow label="Période"     value={findPer(univ.period_id)?.name}  done={!!univ.period_id} />
-              <StepRow label="Module"      value={findMod(univ.module_id)?.name}  done={!!univ.module_id} />
+              <StepRow label={t('createMatiere.breadUniv')}   value={findInst(univ.univ_id)?.name}   done={!!univ.univ_id} />
+              <StepRow label={t('createMatiere.breadDept')}   value={findDept(univ.dept_id)?.name}   done={!!univ.dept_id} />
+              <StepRow label={t('createMatiere.breadSpec')}   value={findSpec(univ.spec_id)?.name}   done={!!univ.spec_id} />
+              <StepRow label={t('createMatiere.breadCycle')}  value={findCycle(univ.cycle_id)?.name} done={!!univ.cycle_id} />
+              <StepRow label={t('createMatiere.breadLevel')}  value={findLevel(univ.level_id)?.name} done={!!univ.level_id} />
+              <StepRow label={t('createMatiere.breadPeriod')} value={findPer(univ.period_id)?.name}  done={!!univ.period_id} />
+              <StepRow label={t('createMatiere.breadModule')} value={findMod(univ.module_id)?.name}  done={!!univ.module_id} />
             </div>
 
             <div className="hier-selects">
-              <DepSelect label="1. Université"  value={univ.univ_id}   onChange={(v) => setU('univ_id', v, ['dept_id','spec_id','cycle_id','level_id','period_id','module_id'])} options={univOptions.map(i=>({id:i.id,label:i.name}))} />
-              <DepSelect label="2. Département" value={univ.dept_id}   onChange={(v) => setU('dept_id', v, ['spec_id','module_id'])} options={deptOptions.map(d=>({id:d.id,label:`${d.name} [${d.code}]`}))} disabled={!univ.univ_id} />
-              <DepSelect label="3. Spécialité"  value={univ.spec_id}   onChange={(v) => setU('spec_id', v, ['module_id'])} options={specOptions.map(s=>({id:s.id,label:`${s.name} [${s.code}]`}))} disabled={!univ.dept_id} />
-              <DepSelect label="4. Cycle"       value={univ.cycle_id}  onChange={(v) => setU('cycle_id', v, ['level_id','period_id','module_id'])} options={univCycles.map(c=>({id:c.id,label:c.name}))} />
-              <DepSelect label="5. Niveau"      value={univ.level_id}  onChange={(v) => setU('level_id', v, ['period_id','module_id'])} options={univLevels.map(l=>({id:l.id,label:l.name}))} disabled={!univ.cycle_id} />
-              <DepSelect label="6. Période"     value={univ.period_id} onChange={(v) => setU('period_id', v, ['module_id'])} options={univPeriods.map(p=>({id:p.id,label:p.name}))} disabled={!univ.level_id} />
-              <DepSelect label="7. Module"      value={univ.module_id} onChange={(v) => setU('module_id', v)} options={moduleOptions.map(m=>({id:m.id,label:`${m.name} [${m.code}]`}))} disabled={!univ.univ_id} placeholder="— Sélectionner un module —" />
-            </div>
-
-            <div className="hier-fields">
-              <label className="field">
-                <span>8. Nom de la matière</span>
-                <input value={univ.name} onChange={(e) => setUniv({...univ, name: e.target.value})} placeholder="Ex: Flutter, Java, Statistiques..." />
-              </label>
-              <label className="field">
-                <span>9. Coefficient</span>
-                <input type="number" min={1} max={10} step="0.5" value={univ.coefficient} onChange={(e) => setUniv({...univ, coefficient: e.target.value})} />
-              </label>
+              <UniversitySelect value={univ.univ_id ? Number(univ.univ_id) : null} onChange={(id) => setU('univ_id', id || '', ['dept_id','spec_id','cycle_id','level_id','period_id','module_id'])} />
+              <DepSelect label={t('createMatiere.stepDept')}   value={univ.dept_id}   onChange={(v) => setU('dept_id', v, ['spec_id','module_id'])}              options={deptOptions.map(d=>({id:d.id,label:`${d.name} [${d.code}]`}))}  disabled={!univ.univ_id}  placeholder={sel} />
+              <DepSelect label={t('createMatiere.stepSpec')}   value={univ.spec_id}   onChange={(v) => setU('spec_id', v, ['module_id'])}                        options={specOptions.map(s=>({id:s.id,label:`${s.name} [${s.code}]`}))}  disabled={!univ.dept_id}  placeholder={sel} />
+              <DepSelect label={t('createMatiere.stepCycle')}  value={univ.cycle_id}  onChange={(v) => setU('cycle_id', v, ['level_id','period_id','module_id'])} options={univCycles.map(c=>({id:c.id,label:c.name}))}                    placeholder={sel} />
+              <DepSelect label={t('createMatiere.stepLevel')}  value={univ.level_id}  onChange={(v) => setU('level_id', v, ['period_id','module_id'])}            options={univLevels.map(l=>({id:l.id,label:l.name}))}                    disabled={!univ.cycle_id} placeholder={sel} />
+              <DepSelect label={t('createMatiere.stepPeriod')} value={univ.period_id} onChange={(v) => setU('period_id', v, ['module_id'])}                      options={univPeriods.map(p=>({id:p.id,label:p.name}))}                   disabled={!univ.level_id} placeholder={sel} />
+              <DepSelect label={t('createMatiere.stepModule')} value={univ.module_id} onChange={(v) => setU('module_id', v)}                                      options={moduleOptions.map(m=>({id:m.id,label:`${m.name} [${m.code}]`}))} disabled={!univ.univ_id} placeholder={t('createMatiere.selectModule')} />
+              <label className="field"><span>{t('createMatiere.stepName')}</span><input value={univ.name} onChange={(e) => setUniv({...univ, name: e.target.value})} placeholder={t('createMatiere.univNamePlaceholder')} /></label>
+              <label className="field"><span>{t('createMatiere.stepCoeff')}</span><input type="number" min={1} max={10} step="0.5" value={univ.coefficient} onChange={(e) => setUniv({...univ, coefficient: e.target.value})} /></label>
             </div>
           </>
         )}
 
-        {/* ——— École ——— */}
         {mode === 'school' && (
           <>
             <div className="hier-breadcrumb">
-              <StepRow label="Cycle"  value={findCycle(school.cycle_id)?.name} done={!!school.cycle_id} />
-              <StepRow label="Niveau" value={findLevel(school.level_id)?.name} done={!!school.level_id} />
+              <StepRow label={t('createMatiere.breadCycle')} value={findCycle(school.cycle_id)?.name} done={!!school.cycle_id} />
+              <StepRow label={t('createMatiere.breadLevel')} value={findLevel(school.level_id)?.name} done={!!school.level_id} />
             </div>
 
             <div className="hier-selects">
-              <DepSelect label="1. Cycle"  value={school.cycle_id} onChange={(v) => setS('cycle_id', v, ['level_id'])} options={schoolCycles.map(c=>({id:c.id,label:c.name}))} />
-              <DepSelect label="2. Niveau" value={school.level_id} onChange={(v) => setS('level_id', v)} options={schoolLevels.map(l=>({id:l.id,label:l.name}))} disabled={!school.cycle_id} />
+              <DepSelect label={t('createMatiere.schoolStep1')} value={school.cycle_id} onChange={(v) => setS('cycle_id', v, ['level_id'])} options={schoolCycles.map(c=>({id:c.id,label:c.name}))} placeholder={sel} />
+              <DepSelect label={t('createMatiere.schoolStep2')} value={school.level_id} onChange={(v) => setS('level_id', v)} options={schoolLevels.map(l=>({id:l.id,label:l.name}))} disabled={!school.cycle_id} placeholder={sel} />
             </div>
 
             <div className="hier-fields">
               <label className="field">
-                <span>3. Nom de la matière</span>
-                <input value={school.name} onChange={(e) => setSchool({...school, name: e.target.value})} placeholder="Ex: Mathématiques, Physique..." />
+                <span>{t('createMatiere.schoolStep3')}</span>
+                <input value={school.name} onChange={(e) => setSchool({...school, name: e.target.value})} placeholder={t('createMatiere.schoolNamePlaceholder')} />
               </label>
               <label className="field">
-                <span>4. Coefficient</span>
+                <span>{t('createMatiere.schoolStep4')}</span>
                 <input type="number" min={1} max={20} step="0.5" value={school.coefficient} onChange={(e) => setSchool({...school, coefficient: e.target.value})} />
               </label>
             </div>
@@ -223,8 +227,8 @@ export default function MatieresManagePage() {
         )}
 
         <div className="wizard-actions" style={{ marginTop: '1.5rem' }}>
-          <button type="button" className="btn btn--primary" onClick={save}>
-            Enregistrer la matière
+          <button type="button" className="btn btn--primary" onClick={save} disabled={loading}>
+            {loading ? t('createMatiere.saving') : t('createMatiere.save')}
           </button>
         </div>
       </GlassCard>

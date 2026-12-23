@@ -1,24 +1,13 @@
 import React, { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useLanguage } from '../context/LanguageContext';
 import { useMedrasty } from '../context/MedrastyContext';
 import { useToast } from '../context/ToastContext';
 import DataTable from '../components/DataTable';
-import ComponentCard from '../components/ComponentCard';
 import InstitutionsRegistryTable from '../components/InstitutionsRegistryTable';
 import ConfirmDialog from '../components/ConfirmDialog';
-import GlassCard from '../components/GlassCard';
 import { ActiveToggleButton, DeleteIconButton, EditIconButton, RowActions } from '../components/actions/RowActionButtons';
 import { SearchIcon } from '../components/icons/NavIcons';
-
-const TYPE_LABEL = {
-  school: 'École',
-  university: 'Université',
-};
-
-const TYPE_FILTERS = [
-  { value: '', label: 'Tous' },
-  { value: 'school', label: 'École' },
-  { value: 'university', label: 'Université' },
-];
 
 export default function InstitutionsTablePage({
   type,
@@ -29,21 +18,30 @@ export default function InstitutionsTablePage({
   emptyMessage: emptyMessageProp,
   showType = false,
 }) {
+  const { t } = useLanguage();
   const {
     institutions,
     globalSearch,
-    updateInstitution,
     deleteInstitution,
     toggleInstitutionActive,
   } = useMedrasty();
   const { addToast } = useToast();
-  const [editId, setEditId] = useState(null);
+  const navigate = useNavigate();
   const [confirmId, setConfirmId] = useState(null);
-  const [form, setForm] = useState(null);
 
-  /* Filtres locaux (barre de filtres dédiée) */
   const [localType, setLocalType] = useState('');
   const [localSearch, setLocalSearch] = useState('');
+
+  const TYPE_LABEL = {
+    school: t('common.school'),
+    university: t('common.university'),
+  };
+
+  const TYPE_FILTERS = [
+    { value: '', label: t('common.all') },
+    { value: 'school', label: t('common.school') },
+    { value: 'university', label: t('common.university') },
+  ];
 
   const rows = useMemo(() => {
     const effectiveType = type || localType;
@@ -58,42 +56,27 @@ export default function InstitutionsTablePage({
           i.director_name.toLowerCase().includes(q) ||
           TYPE_LABEL[i.type]?.toLowerCase().includes(q)
       );
-  }, [institutions, type, localType, localSearch, globalSearch]);
+  }, [institutions, type, localType, localSearch, globalSearch]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const resetFilters = () => { setLocalType(''); setLocalSearch(''); };
   const hasFilter = localType !== '' || localSearch !== '';
 
-  const startEdit = (row) => {
-    setEditId(row.id);
-    setForm({
-      name: row.name,
-      code: row.code,
-      address: row.address,
-      phone: row.phone,
-      director_name: row.director_name,
-      director_phone: row.director_phone,
-    });
-  };
-
-  const saveEdit = () => {
-    updateInstitution(editId, form);
-    addToast('Institution mise à jour.');
-    setEditId(null);
-    setForm(null);
-  };
-
   const emptyMessage =
     emptyMessageProp ||
-    (showType ? 'Aucune institution trouvée.' : `Aucune ${type === 'school' ? 'école' : 'université'} trouvée.`);
+    (showType
+      ? t('instTable.emptyAll')
+      : type === 'school'
+      ? t('instTable.emptySchool')
+      : t('instTable.emptyUniversity'));
 
   const columns = [
-    { key: 'code', label: 'Code' },
-    { key: 'name', label: 'Institution' },
+    { key: 'code', label: t('instTable.colCode') },
+    { key: 'name', label: t('instTable.colInstitution') },
     ...(showType
       ? [
           {
             key: 'type',
-            label: 'Type',
+            label: t('instTable.colType'),
             render: (r) => (
               <span className={`badge ${r.type === 'school' ? 'badge--school' : 'badge--univ'}`}>
                 {TYPE_LABEL[r.type] || r.type}
@@ -102,24 +85,27 @@ export default function InstitutionsTablePage({
           },
         ]
       : []),
-    { key: 'director', label: 'Directeur', render: (r) => r.director_name },
-    { key: 'phone', label: 'Tél. directeur', render: (r) => `+222 ${r.director_phone}` },
+    { key: 'director', label: t('instTable.colDirector'), render: (r) => r.director_name },
+    { key: 'phone', label: t('instTable.colPhone'), render: (r) => `+222 ${r.director_phone}` },
     {
       key: 'status',
-      label: 'Statut',
+      label: t('instTable.colStatus'),
       render: (r) => (
         <span className={`badge ${r.is_active ? 'badge--ok' : 'badge--off'}`}>
-          {r.is_active ? 'Actif' : 'Inactif'}
+          {r.is_active ? t('instTable.active') : t('instTable.inactive')}
         </span>
       ),
     },
     {
       key: 'actions',
-      label: 'Actions',
+      label: t('instTable.colActions'),
       render: (r) => (
         <RowActions>
-          <EditIconButton onClick={() => startEdit(r)} />
-          <ActiveToggleButton active={r.is_active} onClick={() => toggleInstitutionActive(r.id)} />
+          <EditIconButton onClick={() => navigate(`/admin/institution/edit/${r.id}`)} />
+          <ActiveToggleButton active={r.is_active} onClick={async () => {
+            try { await toggleInstitutionActive(r.id); }
+            catch (err) { addToast(err?.message || t('instTable.errStatus')); }
+          }} />
           <DeleteIconButton onClick={() => setConfirmId(r.id)} />
         </RowActions>
       ),
@@ -159,7 +145,7 @@ export default function InstitutionsTablePage({
               type="search"
               value={localSearch}
               onChange={(e) => setLocalSearch(e.target.value)}
-              placeholder="Rechercher une institution..."
+              placeholder={t('instTable.searchPlaceholder')}
             />
           </div>
 
@@ -170,69 +156,44 @@ export default function InstitutionsTablePage({
               className="btn btn--ghost btn--sm filter-bar__reset"
               onClick={resetFilters}
             >
-              Réinitialiser
+              {t('common.reset')}
             </button>
           )}
         </div>
       )}
 
-      {editId && form && (
-        <GlassCard className="edit-panel">
-          <h2>Modifier l&apos;institution</h2>
-          <div className="form-grid">
-            <label className="field">
-              <span>Nom</span>
-              <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-            </label>
-            <label className="field">
-              <span>Code</span>
-              <input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} />
-            </label>
-            <label className="field">
-              <span>Adresse</span>
-              <input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
-            </label>
-            <label className="field">
-              <span>Directeur</span>
-              <input
-                value={form.director_name}
-                onChange={(e) => setForm({ ...form, director_name: e.target.value })}
-              />
-            </label>
-          </div>
-          <div className="wizard-actions">
-            <button type="button" className="btn btn--ghost" onClick={() => setEditId(null)}>
-              Annuler
-            </button>
-            <button type="button" className="btn btn--primary" onClick={saveEdit}>
-              Enregistrer
-            </button>
-          </div>
-        </GlassCard>
-      )}
-
       {showType ? (
-        <ComponentCard title={registryTitle} desc={registryDesc}>
-          <InstitutionsRegistryTable
-            rows={rows}
-            emptyMessage={emptyMessage}
-            onEdit={startEdit}
-            onToggle={toggleInstitutionActive}
-            onDelete={setConfirmId}
-          />
-        </ComponentCard>
+        <InstitutionsRegistryTable
+          rows={rows}
+          emptyMessage={emptyMessage}
+          title={registryTitle}
+          desc={registryDesc}
+          onEdit={(row) => navigate(`/admin/institution/edit/${row.id}`)}
+          onDocuments={(id) => navigate(`/admin/institution/${id}/documents`)}
+          onToggle={async (id) => {
+            try { await toggleInstitutionActive(id); }
+            catch (err) { addToast(err?.message || t('instTable.errStatus')); }
+          }}
+          onDelete={setConfirmId}
+        />
       ) : (
         <DataTable columns={columns} rows={rows} emptyMessage={emptyMessage} />
       )}
 
       <ConfirmDialog
         open={!!confirmId}
-        title="Supprimer l'institution"
-        message="Cette action est irréversible. Confirmer la suppression ?"
+        title={t('instTable.deleteTitle')}
+        message={t('instTable.deleteMsg')}
+        confirmLabel={t('instTable.deleteConfirm')}
+        variant="danger"
         onCancel={() => setConfirmId(null)}
-        onConfirm={() => {
-          deleteInstitution(confirmId);
-          addToast('Institution supprimée.');
+        onConfirm={async () => {
+          try {
+            await deleteInstitution(confirmId);
+            addToast(t('instTable.deleted'));
+          } catch (err) {
+            addToast(err.message || t('instTable.deleteError'), 'error');
+          }
           setConfirmId(null);
         }}
       />

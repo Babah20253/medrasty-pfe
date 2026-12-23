@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useLanguage } from '../../context/LanguageContext';
 import { useMedrasty } from '../../context/MedrastyContext';
 import { useToast } from '../../context/ToastContext';
 import GlassCard from '../../components/GlassCard';
@@ -28,18 +29,19 @@ function useSort(items, defaultKey = 'name') {
   return { sorted, toggle, arrow };
 }
 
-function Pagination({ page, totalPages, setPage }) {
+function Pagination({ page, totalPages, setPage, t }) {
   if (totalPages <= 1) return null;
   return (
     <div className="pagination">
-      <button type="button" className="btn btn--ghost btn--sm" disabled={page === 1} onClick={() => setPage(p => p - 1)}>‹ Préc.</button>
-      <span className="pagination__info">Page {page} / {totalPages}</span>
-      <button type="button" className="btn btn--ghost btn--sm" disabled={page === totalPages} onClick={() => setPage(p => p + 1)}>Suiv. ›</button>
+      <button type="button" className="btn btn--ghost btn--sm" disabled={page === 1} onClick={() => setPage(p => p - 1)}>{t('modulesList.prevBtn')}</button>
+      <span className="pagination__info">{t('modulesList.page')} {page} {t('modulesList.of')} {totalPages}</span>
+      <button type="button" className="btn btn--ghost btn--sm" disabled={page === totalPages} onClick={() => setPage(p => p + 1)}>{t('modulesList.nextBtn')}</button>
     </div>
   );
 }
 
 export default function ModulesListPage() {
+  const { t } = useLanguage();
   const {
     institutions, departments, specialities,
     cycles, levels, periods, modules,
@@ -93,9 +95,13 @@ export default function ModulesListPage() {
   const reset = () => { setF({ univ_id:'', dept_id:'', spec_id:'', cycle_id:'', level_id:'', period_id:'' }); setSearch(''); setPage(1); };
 
   const startEdit = (m) => { setEditId(m.id); setEditForm({ name: m.name, code: m.code }); };
-  const saveEdit = () => {
-    updateModule(editId, { ...modules.find(m => m.id === editId), ...editForm });
-    addToast('Module mis à jour.');
+  const saveEdit = async () => {
+    try {
+      await updateModule(editId, { ...modules.find(m => m.id === editId), ...editForm });
+      addToast(t('modulesList.updated'));
+    } catch (err) {
+      addToast(err.message || t('modulesList.updateError'));
+    }
     setEditId(null); setEditForm(null);
   };
 
@@ -103,54 +109,54 @@ export default function ModulesListPage() {
     <div className="page">
       <header className="page-header">
         <div>
-          <h1>Liste des Modules</h1>
-          <p className="page-header__sub">{filtered.length} module{filtered.length !== 1 ? 's' : ''} trouvé{filtered.length !== 1 ? 's' : ''}</p>
+          <h1>{t('modulesList.title')}</h1>
+          <p className="page-header__sub">{filtered.length} {t('modulesList.title').toLowerCase().includes('module') ? (filtered.length !== 1 ? 'modules' : 'module') : ''} {filtered.length !== 1 ? t('common.resultsPlural') : t('common.results')}</p>
         </div>
-        <Link to="/modules" className="btn btn--primary">+ Créer un module</Link>
+        <Link to="/admin/modules" className="btn btn--primary">{t('modulesList.createBtn')}</Link>
       </header>
 
       {/* ——— Filtres ——— */}
       <GlassCard className="filter-panel">
         <div className="filter-grid">
           <label className="field">
-            <span>Université</span>
+            <span>{t('modulesList.filterUniv')}</span>
             <select value={f.univ_id} onChange={e => setFilter('univ_id', e.target.value, ['dept_id','spec_id'])}>
-              <option value="">Toutes</option>
+              <option value="">{t('modulesList.filterAllUniv')}</option>
               {univOptions.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
             </select>
           </label>
           <label className="field">
-            <span>Département</span>
+            <span>{t('modulesList.filterDept')}</span>
             <select value={f.dept_id} onChange={e => setFilter('dept_id', e.target.value, ['spec_id'])} disabled={!f.univ_id}>
-              <option value="">Tous</option>
+              <option value="">{t('modulesList.filterAllDept')}</option>
               {deptOptions.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
             </select>
           </label>
           <label className="field">
-            <span>Spécialité</span>
+            <span>{t('modulesList.filterSpec')}</span>
             <select value={f.spec_id} onChange={e => setFilter('spec_id', e.target.value)} disabled={!f.dept_id}>
-              <option value="">Toutes</option>
+              <option value="">{t('modulesList.filterAllSpec')}</option>
               {specOptions.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
           </label>
           <label className="field">
-            <span>Cycle</span>
+            <span>{t('modulesList.filterCycle')}</span>
             <select value={f.cycle_id} onChange={e => setFilter('cycle_id', e.target.value, ['level_id','period_id'])}>
-              <option value="">Tous</option>
+              <option value="">{t('modulesList.filterAllCycle')}</option>
               {cycleOptions.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </label>
           <label className="field">
-            <span>Niveau</span>
+            <span>{t('modulesList.filterLevel')}</span>
             <select value={f.level_id} onChange={e => setFilter('level_id', e.target.value, ['period_id'])} disabled={!f.cycle_id}>
-              <option value="">Tous</option>
+              <option value="">{t('modulesList.filterAllLevel')}</option>
               {levelOptions.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
             </select>
           </label>
           <label className="field">
-            <span>Période</span>
+            <span>{t('modulesList.filterPeriod')}</span>
             <select value={f.period_id} onChange={e => setFilter('period_id', e.target.value)} disabled={!f.level_id}>
-              <option value="">Toutes</option>
+              <option value="">{t('modulesList.filterAllPeriod')}</option>
               {periodOptions.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
           </label>
@@ -158,23 +164,23 @@ export default function ModulesListPage() {
         <div className="filter-bar" style={{ marginTop: '0.75rem', marginBottom: 0 }}>
           <div className="filter-bar__search">
             <span className="filter-bar__search-icon"><SearchIcon /></span>
-            <input type="search" placeholder="Rechercher par nom ou code..." value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} />
+            <input type="search" placeholder={t('modulesList.searchPlaceholder')} value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} />
           </div>
-          {hasFilter && <button type="button" className="btn btn--ghost btn--sm" onClick={reset}>Réinitialiser</button>}
+          {hasFilter && <button type="button" className="btn btn--ghost btn--sm" onClick={reset}>{t('common.reset')}</button>}
         </div>
       </GlassCard>
 
       {/* ——— Édition inline ——— */}
       {editId && editForm && (
         <GlassCard className="edit-panel" style={{ marginTop: '1rem' }}>
-          <h3 style={{ marginBottom: '1rem', fontWeight: 600 }}>Modifier le module</h3>
+          <h3 style={{ marginBottom: '1rem', fontWeight: 600 }}>{t('modulesList.editTitle')}</h3>
           <div className="form-grid">
-            <label className="field"><span>Nom</span><input value={editForm.name} onChange={e => setEditForm({...editForm, name: e.target.value})} /></label>
-            <label className="field"><span>Code</span><input value={editForm.code} onChange={e => setEditForm({...editForm, code: e.target.value})} /></label>
+            <label className="field"><span>{t('modulesList.colName')}</span><input value={editForm.name} onChange={e => setEditForm({...editForm, name: e.target.value})} /></label>
+            <label className="field"><span>{t('modulesList.colCode')}</span><input value={editForm.code} onChange={e => setEditForm({...editForm, code: e.target.value})} /></label>
           </div>
           <div className="wizard-actions" style={{ marginTop: '1rem' }}>
-            <button type="button" className="btn btn--ghost" onClick={() => { setEditId(null); setEditForm(null); }}>Annuler</button>
-            <button type="button" className="btn btn--primary" onClick={saveEdit}>Enregistrer</button>
+            <button type="button" className="btn btn--ghost" onClick={() => { setEditId(null); setEditForm(null); }}>{t('common.cancel')}</button>
+            <button type="button" className="btn btn--primary" onClick={saveEdit}>{t('common.save')}</button>
           </div>
         </GlassCard>
       )}
@@ -185,20 +191,20 @@ export default function ModulesListPage() {
           <table className="data-table sortable-table">
             <thead>
               <tr>
-                <th className="sortable" onClick={() => toggle('name')}>Nom{arrow('name')}</th>
-                <th className="sortable" onClick={() => toggle('code')}>Code{arrow('code')}</th>
-                <th>Université</th>
-                <th>Département</th>
-                <th>Spécialité</th>
-                <th>Niveau</th>
-                <th>Période</th>
-                <th>Actions</th>
+                <th className="sortable" onClick={() => toggle('name')}>{t('modulesList.colName')}{arrow('name')}</th>
+                <th className="sortable" onClick={() => toggle('code')}>{t('modulesList.colCode')}{arrow('code')}</th>
+                <th>{t('modulesList.colUniv')}</th>
+                <th>{t('modulesList.colDept')}</th>
+                <th>{t('modulesList.colSpec')}</th>
+                <th>{t('modulesList.colLevel')}</th>
+                <th>{t('modulesList.colPeriod')}</th>
+                <th>{t('modulesList.colActions')}</th>
               </tr>
             </thead>
             <tbody>
               {paged.length === 0 ? (
                 <tr><td colSpan={8} className="empty-msg">
-                  {hasFilter ? 'Aucun module ne correspond aux filtres.' : 'Aucun module enregistré.'}
+                  {hasFilter ? t('modulesList.emptyFiltered') : t('modulesList.emptyAll')}
                 </td></tr>
               ) : paged.map(m => (
                 <tr key={m.id}>
@@ -222,18 +228,24 @@ export default function ModulesListPage() {
         </div>
         <div style={{ padding: '0.75rem 1.5rem', borderTop: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span className="text-muted" style={{ fontSize: '0.82rem' }}>
-            {sorted.length} résultat{sorted.length !== 1 ? 's' : ''}
+            {sorted.length} {sorted.length !== 1 ? t('common.resultsPlural') : t('common.results')}
           </span>
-          <Pagination page={page} totalPages={totalPages} setPage={setPage} />
+          <Pagination page={page} totalPages={totalPages} setPage={setPage} t={t} />
         </div>
       </div>
 
       <ConfirmDialog
         open={!!confirmId}
-        title="Supprimer le module"
-        message="Cette action est irréversible. Confirmer la suppression ?"
+        title={t('modulesList.deleteTitle')}
+        message={t('modulesList.deleteMsg')}
+        confirmLabel={t('modulesList.deleteConfirm')}
+        variant="danger"
         onCancel={() => setConfirmId(null)}
-        onConfirm={() => { deleteModule(confirmId); addToast('Module supprimé.'); setConfirmId(null); }}
+        onConfirm={async () => {
+          try { await deleteModule(confirmId); addToast(t('modulesList.deleted')); }
+          catch (err) { addToast(err.message || t('modulesList.deleteError'), 'error'); }
+          setConfirmId(null);
+        }}
       />
     </div>
   );

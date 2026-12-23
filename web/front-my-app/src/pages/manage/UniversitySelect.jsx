@@ -1,8 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useMedrasty } from '../../context/MedrastyContext';
+import { useLanguage } from '../../context/LanguageContext';
+import { defaultInstitutionImage } from '../../utils/institutionImages';
 
 export default function UniversitySelect({ value, onChange }) {
   const { institutions } = useMedrasty();
+  const { t } = useLanguage();
   const universities = institutions.filter((i) => i.type === 'university');
 
   const selected = universities.find((u) => u.id === value) || null;
@@ -15,7 +18,6 @@ export default function UniversitySelect({ value, onChange }) {
     u.code.toLowerCase().includes(query.toLowerCase())
   );
 
-  /* Fermer si clic extérieur */
   useEffect(() => {
     const onDoc = (e) => {
       if (containerRef.current && !containerRef.current.contains(e.target)) setOpen(false);
@@ -24,7 +26,6 @@ export default function UniversitySelect({ value, onChange }) {
     return () => document.removeEventListener('mousedown', onDoc);
   }, []);
 
-  /* Sync label quand la valeur change depuis l'extérieur */
   useEffect(() => {
     if (!value) { setQuery(''); return; }
     const u = universities.find((u) => u.id === value);
@@ -46,13 +47,21 @@ export default function UniversitySelect({ value, onChange }) {
   return (
     <div className="search-select" ref={containerRef}>
       <label className="field field--univ-select">
-        <span>Université</span>
+        <span>{t('univSelect.label')}</span>
         <div className="search-select__control">
+          {selected?.logo && (
+            <img
+              className="search-select__selected-logo"
+              src={selected.logo}
+              alt=""
+              onError={(e) => { e.currentTarget.style.display = 'none'; }}
+            />
+          )}
           <input
             className="search-select__input"
             type="text"
             value={query}
-            placeholder="Rechercher une université..."
+            placeholder={t('univSelect.placeholder')}
             onChange={(e) => { setQuery(e.target.value); setOpen(true); }}
             onFocus={() => setOpen(true)}
             autoComplete="off"
@@ -62,7 +71,7 @@ export default function UniversitySelect({ value, onChange }) {
               type="button"
               className="search-select__clear"
               onClick={clear}
-              title="Effacer"
+              title={t('univSelect.clear')}
             >
               ×
             </button>
@@ -73,7 +82,7 @@ export default function UniversitySelect({ value, onChange }) {
       {open && (
         <div className="search-select__dropdown">
           {filtered.length === 0 ? (
-            <p className="search-select__empty">Aucune université trouvée.</p>
+            <p className="search-select__empty">{t('univSelect.empty')}</p>
           ) : (
             filtered.map((u) => (
               <div
@@ -81,7 +90,13 @@ export default function UniversitySelect({ value, onChange }) {
                 className={`search-select__option ${u.id === value ? 'search-select__option--active' : ''}`}
                 onMouseDown={() => select(u)}
               >
-                <span className="search-select__option-logo">{u.logo || '🎓'}</span>
+                <span className="search-select__option-logo">
+                  <img
+                    src={u.logo || defaultInstitutionImage('university')}
+                    alt=""
+                    onError={(e) => { e.currentTarget.src = defaultInstitutionImage('university'); }}
+                  />
+                </span>
                 <span>
                   <strong>{u.name}</strong>
                   <span className="search-select__option-code"> — {u.code}</span>

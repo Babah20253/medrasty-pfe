@@ -1,19 +1,22 @@
 import React, { useMemo, useState } from 'react';
 import { useManager } from '../../context/ManagerContext';
 import { useToast } from '../../context/ToastContext';
+import { useLanguage } from '../../context/LanguageContext';
 import DataTable from '../../components/DataTable';
 import GlassCard from '../../components/GlassCard';
-
-const STATUS_LABELS = {
-  paid: 'Payé',
-  partial: 'Partiel',
-  overdue: 'En retard',
-  pending: 'En attente',
-};
+import { dateLocale } from '../../i18n/dateLocale';
 
 export default function FeesPage() {
   const { fees, payments, students, levels, addFee, updatePayment } = useManager();
   const { addToast } = useToast();
+  const { t } = useLanguage();
+
+  const STATUS_LABELS = useMemo(() => ({
+    paid: t('manager.feesPage.statusPaid'),
+    partial: t('manager.feesPage.statusPartial'),
+    overdue: t('manager.feesPage.statusOverdue'),
+    pending: t('manager.feesPage.statusPending'),
+  }), [t]);
 
   const [feeForm, setFeeForm] = useState({ label: '', amount: '', level_id: '' });
   const [statusFilter, setStatusFilter] = useState('all');
@@ -40,7 +43,7 @@ export default function FeesPage() {
     e.preventDefault();
     if (!feeForm.label.trim()) return;
     addFee(feeForm);
-    addToast('Type de frais ajouté.');
+    addToast(t('manager.feesPage.feeAdded'));
     setFeeForm({ label: '', amount: '', level_id: '' });
   };
 
@@ -52,93 +55,93 @@ export default function FeesPage() {
       status: 'paid',
       paid_at: new Date().toISOString().slice(0, 10),
     });
-    addToast('Paiement marqué comme soldé.');
+    addToast(t('manager.feesPage.paymentMarked'));
   };
 
-  const feeColumns = [
-    { key: 'label', label: 'Libellé' },
+  const feeColumns = useMemo(() => [
+    { key: 'label', label: t('manager.feesPage.labelLabel') },
     {
       key: 'amount',
-      label: 'Montant (MRU)',
-      render: (r) => r.amount.toLocaleString('fr-FR'),
+      label: t('manager.feesPage.amountLabel'),
+      render: (r) => r.amount.toLocaleString(dateLocale()),
     },
     {
       key: 'level',
-      label: 'Niveau',
+      label: t('manager.feesPage.levelLabel'),
       render: (r) =>
-        r.level_id ? levels.find((l) => l.id === r.level_id)?.name || '—' : 'Tous',
+        r.level_id ? levels.find((l) => l.id === r.level_id)?.name || '—' : t('manager.feesPage.allLevels'),
     },
-  ];
+  ], [t, levels]);
 
-  const paymentColumns = [
-    { key: 'student', label: 'Élève', render: (r) => studentName(r.student_id) },
-    { key: 'fee', label: 'Frais', render: (r) => feeLabel(r.fee_id) },
+  const paymentColumns = useMemo(() => [
+    { key: 'student', label: t('manager.feesPage.colStudent'), render: (r) => studentName(r.student_id) },
+    { key: 'fee', label: t('manager.feesPage.colFee'), render: (r) => feeLabel(r.fee_id) },
     {
       key: 'due',
-      label: 'Dû',
-      render: (r) => `${r.amount_paid.toLocaleString('fr-FR')} / ${r.amount_due.toLocaleString('fr-FR')} MRU`,
+      label: t('manager.feesPage.colDue'),
+      render: (r) => `${r.amount_paid.toLocaleString(dateLocale())} / ${r.amount_due.toLocaleString(dateLocale())} MRU`,
     },
     {
       key: 'status',
-      label: 'Statut',
+      label: t('common.status'),
       render: (r) => (
         <span className={`status-pill status-pill--${r.status}`}>
           {STATUS_LABELS[r.status]}
         </span>
       ),
     },
-    { key: 'due_date', label: 'Échéance' },
+    { key: 'due_date', label: t('manager.feesPage.colDueDate') },
     {
       key: 'actions',
-      label: 'Actions',
+      label: t('common.actions'),
       render: (r) =>
         r.status !== 'paid' ? (
           <button type="button" className="btn btn--sm btn--primary" onClick={() => markPaid(r.id)}>
-            Valider paiement
+            {t('manager.feesPage.colValidate')}
           </button>
         ) : (
           <span className="text-muted">—</span>
         ),
     },
-  ];
+  ], [t, STATUS_LABELS]);
 
   return (
     <div className="page">
       <header className="page-header">
-        <h1>Finances & cotisations</h1>
+        <h1>{t('manager.feesPage.title')}</h1>
         <p className="page-header__sub">
-          Suivi des frais scolaires et des paiements des familles.
+          {t('manager.feesPage.subtitle')}
         </p>
       </header>
 
       <div className="stat-tiles stat-tiles--inline">
         <div className="stat-tile glass-card">
-          <span className="stat-tile__label">Total attendu</span>
-          <strong className="stat-tile__value">{summary.totalDue.toLocaleString('fr-FR')} MRU</strong>
+          <span className="stat-tile__label">{t('manager.feesPage.statTotalDue')}</span>
+          <strong className="stat-tile__value">{summary.totalDue.toLocaleString(dateLocale())} MRU</strong>
         </div>
         <div className="stat-tile glass-card">
-          <span className="stat-tile__label">Encaissé</span>
-          <strong className="stat-tile__value">{summary.totalPaid.toLocaleString('fr-FR')} MRU</strong>
+          <span className="stat-tile__label">{t('manager.feesPage.statCollected')}</span>
+          <strong className="stat-tile__value">{summary.totalPaid.toLocaleString(dateLocale())} MRU</strong>
         </div>
         <div className="stat-tile glass-card">
-          <span className="stat-tile__label">Dossiers en retard</span>
+          <span className="stat-tile__label">{t('manager.feesPage.statOverdue')}</span>
           <strong className="stat-tile__value">{summary.overdue}</strong>
         </div>
       </div>
 
       <div className="two-col-layout">
         <GlassCard className="form-card">
-          <h2>Grille des frais</h2>
+          <h2>{t('manager.feesPage.gridTitle')}</h2>
           <form className="form-grid form-grid--compact" onSubmit={submitFee}>
             <label className="field">
-              <span>Libellé</span>
+              <span>{t('manager.feesPage.labelLabel')}</span>
               <input
                 value={feeForm.label}
                 onChange={(e) => setFeeForm({ ...feeForm, label: e.target.value })}
               />
             </label>
             <label className="field">
-              <span>Montant (MRU)</span>
+              <span>{t('manager.feesPage.amountLabel')}</span>
               <input
                 type="number"
                 value={feeForm.amount}
@@ -146,12 +149,12 @@ export default function FeesPage() {
               />
             </label>
             <label className="field">
-              <span>Niveau (optionnel)</span>
+              <span>{t('manager.feesPage.levelLabel')}</span>
               <select
                 value={feeForm.level_id}
                 onChange={(e) => setFeeForm({ ...feeForm, level_id: e.target.value })}
               >
-                <option value="">Tous les niveaux</option>
+                <option value="">{t('manager.feesPage.allLevels')}</option>
                 {levels.map((l) => (
                   <option key={l.id} value={l.id}>
                     {l.name}
@@ -160,10 +163,10 @@ export default function FeesPage() {
               </select>
             </label>
             <button type="submit" className="btn btn--primary">
-              Ajouter
+              {t('manager.feesPage.addBtn')}
             </button>
           </form>
-          <DataTable columns={feeColumns} rows={fees} emptyMessage="Aucun frais défini." />
+          <DataTable columns={feeColumns} rows={fees} emptyMessage={t('manager.feesPage.noFees')} />
         </GlassCard>
 
         <div>
@@ -175,14 +178,14 @@ export default function FeesPage() {
                 className={`chip ${statusFilter === s ? 'chip--active' : ''}`}
                 onClick={() => setStatusFilter(s)}
               >
-                {s === 'all' ? 'Tous' : STATUS_LABELS[s]}
+                {s === 'all' ? t('manager.feesPage.filterAll') : STATUS_LABELS[s]}
               </button>
             ))}
           </div>
           <DataTable
             columns={paymentColumns}
             rows={paymentRows}
-            emptyMessage="Aucun paiement."
+            emptyMessage={t('manager.feesPage.noPayments')}
           />
         </div>
       </div>

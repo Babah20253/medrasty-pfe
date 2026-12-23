@@ -1,19 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { useToast } from '../context/ToastContext';
 import { THEME_KEY } from '../store/storageKeys';
 import GlassCard from '../components/GlassCard';
-
-const PROFILE_KEY = 'medrasty_admin_profile';
-const DEMO_OTP = '1234';
-
-const loadProfile = () => {
-  try {
-    const raw = localStorage.getItem(PROFILE_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch (_) {}
-  return { name: 'Admin Medrasty', phone: '' };
-};
+import { getStoredUser, apiGet, apiPost, getCurrentUserId } from '../utils/api';
 
 /* ——— Composant section ——— */
 function Section({ title, desc, children }) {
@@ -26,43 +16,66 @@ function Section({ title, desc, children }) {
   );
 }
 
-/* ——— Flux OTP ——— */
-function PasswordSection({ addToast }) {
-  const [step, setStep] = useState(0); // 0 idle | 1 phone | 2 otp | 3 newpw | 4 ok
-  const [phone, setPhone] = useState('');
+/* ——— Flux changement de mot de passe via API OTP ——— */
+function PasswordSection({ addToast, currentPhone, t }) {
+  const [step, setStep] = useState(0); // 0 idle | 1 phone | 2 otp+pw | 4 ok
+  const [phone, setPhone] = useState(currentPhone || '');
   const [otp, setOtp] = useState('');
   const [pw, setPw] = useState({ password: '', confirm: '' });
   const [err, setErr] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const reset = () => { setStep(0); setPhone(''); setOtp(''); setPw({ password: '', confirm: '' }); setErr(''); };
-
-  const sendOtp = () => {
-    if (!phone.trim()) { setErr('Saisissez votre numéro de téléphone.'); return; }
+  const reset = () => {
+    setStep(0);
+    setPhone(currentPhone || '');
+    setOtp('');
+    setPw({ password: '', confirm: '' });
     setErr('');
-    setStep(2);
-    addToast('Code OTP envoyé — démo : 1234');
+    setLoading(false);
   };
 
-  const verifyOtp = () => {
-    if (otp !== DEMO_OTP) { setErr('Code OTP incorrect. (démo : 1234)'); return; }
+  const sendOtp = async () => {
+    if (!phone.trim()) { setErr(t('settings.otpErrPhone')); return; }
     setErr('');
-    setStep(3);
+    setLoading(true);
+    try {
+      await apiPost('/api/accounts/password-reset/request/', { phone: phone.trim() });
+      setStep(2);
+      addToast(t('settings.otpSent'));
+    } catch (e) {
+      setErr(e.message || t('settings.otpErrSend'));
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const savePassword = () => {
-    if (!pw.password || pw.password.length < 6) { setErr('Minimum 6 caractères.'); return; }
-    if (pw.password !== pw.confirm) { setErr('Les mots de passe ne correspondent pas.'); return; }
+  const confirmReset = async () => {
+    if (!otp.trim()) { setErr(t('settings.otpErrCode')); return; }
+    if (!pw.password || pw.password.length < 6) { setErr(t('settings.otpErrMinChar')); return; }
+    if (pw.password !== pw.confirm) { setErr(t('settings.otpErrMatch')); return; }
     setErr('');
-    setStep(4);
-    addToast('Mot de passe modifié avec succès.');
+    setLoading(true);
+    try {
+      await apiPost('/api/accounts/password-reset/confirm/', {
+        phone: phone.trim(),
+        code: otp.trim(),
+        new_password: pw.password,
+      });
+      setStep(4);
+      addToast(t('settings.otpSuccess'));
+    } catch (e) {
+      setErr(e.message || t('settings.otpErrInvalid'));
+    } finally {
+      setLoading(false);
+    }
   };
 
   if (step === 4) {
     return (
       <div className="otp-flow otp-flow--success">
-        <p>Mot de passe modifié avec succès.</p>
+        <p>{t('settings.otpSuccessMsg')}</p>
         <button type="button" className="btn btn--ghost btn--sm" style={{ marginTop: '0.75rem' }} onClick={reset}>
-          Fermer
+          {t('common.close')}
         </button>
       </div>
     );
@@ -71,7 +84,7 @@ function PasswordSection({ addToast }) {
   if (step === 0) {
     return (
       <button type="button" className="btn btn--primary" onClick={() => setStep(1)}>
-        Changer le mot de passe
+        {t('settings.changePassBtn')}
       </button>
     );
   }
@@ -80,49 +93,53 @@ function PasswordSection({ addToast }) {
     <div className="otp-flow">
       {step === 1 && (
         <>
-          <span className="otp-step-label">Étape 1 — Numéro de téléphone</span>
+          <span className="otp-step-label">{t('settings.otpStep1Label')}</span>
           <label className="field">
-            <span>Téléphone</span>
-            <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+222 XXXXXXXX" />
-          </label>
-        </>
-      )}
-      {step === 2 && (
-        <>
-          <span className="otp-step-label">Étape 2 — Code OTP</span>
-          <p className="otp-hint">Un code a été envoyé au {phone}</p>
-          <label className="field">
-            <span>Code OTP</span>
+            <span>{t('settings.phone')}</span>
             <input
-              value={otp}
-              onChange={(e) => setOtp(e.target.value)}
-              placeholder="4 chiffres"
-              maxLength={6}
-              inputMode="numeric"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="Ex : 22000000"
+              disabled={loading}
             />
           </label>
         </>
       )}
-      {step === 3 && (
+
+      {step === 2 && (
         <>
-          <span className="otp-step-label">Étape 3 — Nouveau mot de passe</span>
+          <span className="otp-step-label">{t('settings.otpStep2Label')}</span>
+          <p className="otp-hint">{t('settings.otpHint')} <strong>{phone}</strong></p>
           <div className="form-grid">
             <label className="field">
-              <span>Nouveau mot de passe</span>
+              <span>{t('settings.otpCode')}</span>
+              <input
+                value={otp}
+                onChange={(e) => setOtp(e.target.value)}
+                placeholder={t('settings.otpCodePlaceholder')}
+                maxLength={6}
+                inputMode="numeric"
+                disabled={loading}
+              />
+            </label>
+            <label className="field">
+              <span>{t('settings.otpNewPw')}</span>
               <input
                 type="password"
                 value={pw.password}
                 onChange={(e) => setPw({ ...pw, password: e.target.value })}
-                placeholder="Minimum 6 caractères"
+                placeholder={t('settings.otpNewPwPlaceholder')}
+                disabled={loading}
               />
             </label>
             <label className="field">
-              <span>Confirmer</span>
+              <span>{t('settings.otpConfirmPw')}</span>
               <input
                 type="password"
                 value={pw.confirm}
                 onChange={(e) => setPw({ ...pw, confirm: e.target.value })}
-                placeholder="Répéter le mot de passe"
+                placeholder={t('settings.otpConfirmPwPlaceholder')}
+                disabled={loading}
               />
             </label>
           </div>
@@ -132,10 +149,19 @@ function PasswordSection({ addToast }) {
       {err && <p className="otp-error">{err}</p>}
 
       <div className="wizard-actions">
-        <button type="button" className="btn btn--ghost" onClick={reset}>Annuler</button>
-        {step === 1 && <button type="button" className="btn btn--primary" onClick={sendOtp}>Envoyer le code</button>}
-        {step === 2 && <button type="button" className="btn btn--primary" onClick={verifyOtp}>Vérifier</button>}
-        {step === 3 && <button type="button" className="btn btn--primary" onClick={savePassword}>Enregistrer</button>}
+        <button type="button" className="btn btn--ghost" onClick={reset} disabled={loading}>
+          {t('common.cancel')}
+        </button>
+        {step === 1 && (
+          <button type="button" className="btn btn--primary" onClick={sendOtp} disabled={loading}>
+            {loading ? t('settings.otpSending') : t('settings.otpSendBtn')}
+          </button>
+        )}
+        {step === 2 && (
+          <button type="button" className="btn btn--primary" onClick={confirmReset} disabled={loading}>
+            {loading ? t('settings.otpVerifying') : t('settings.otpConfirmBtn')}
+          </button>
+        )}
       </div>
     </div>
   );
@@ -143,127 +169,88 @@ function PasswordSection({ addToast }) {
 
 /* ——— Page principale ——— */
 export default function SuperAdminSettingsPage() {
-  const { locale, setLocale } = useLanguage();
+  const { t, locale, setLocale } = useLanguage();
   const { addToast } = useToast();
 
   const [theme, setTheme] = useState(() => localStorage.getItem(THEME_KEY) || 'light');
 
-  /* Profil */
-  const [profile, setProfile] = useState(loadProfile);
-  const [editingProfile, setEditingProfile] = useState(false);
-  const [profileForm, setProfileForm] = useState(profile);
-  const [profileErr, setProfileErr] = useState({});
+  const storedUser = getStoredUser();
+  const [accountInfo, setAccountInfo] = useState({
+    phone: storedUser?.phone || '',
+    role: t('settings.superAdmin'),
+  });
 
-  const applyTheme = (t) => {
-    setTheme(t);
-    document.documentElement.setAttribute('data-theme', t);
-    localStorage.setItem(THEME_KEY, t);
+  useEffect(() => {
+    const userId = getCurrentUserId();
+    if (!userId) return;
+    apiGet(`/api/accounts/users/${userId}/`)
+      .then((data) => {
+        if (data) setAccountInfo({ phone: data.phone || '', role: t('settings.superAdmin') });
+      })
+      .catch(() => {});
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const applyTheme = (themeVal) => {
+    setTheme(themeVal);
+    document.documentElement.setAttribute('data-theme', themeVal);
+    localStorage.setItem(THEME_KEY, themeVal);
   };
 
-  const saveProfile = () => {
-    const e = {};
-    if (!profileForm.name.trim()) e.name = 'Le nom est requis.';
-    if (Object.keys(e).length) { setProfileErr(e); return; }
-    const updated = { ...profile, name: profileForm.name.trim(), phone: profileForm.phone.trim() };
-    localStorage.setItem(PROFILE_KEY, JSON.stringify(updated));
-    setProfile(updated);
-    setEditingProfile(false);
-    setProfileErr({});
-    addToast('Informations mises à jour.');
-  };
+  const THEME_OPTIONS = [
+    { value: 'light', label: t('settings.themeLight'), icon: '☀️' },
+    { value: 'dark',  label: t('settings.themeDark'),  icon: '🌙' },
+  ];
+
+  const LANG_OPTIONS = [
+    { code: 'fr', label: 'Français' },
+    { code: 'ar', label: 'العربية' },
+  ];
+
+  const PREF_OPTIONS = [
+    { label: t('settings.prefNotifications'), desc: t('settings.prefNotificationsDesc'), active: true },
+    { label: t('settings.prefAnimations'),    desc: t('settings.prefAnimationsDesc'),    active: true },
+    { label: t('settings.prefGlobalSearch'),  desc: t('settings.prefGlobalSearchDesc'),  active: true },
+  ];
 
   return (
     <div className="page">
       <header className="page-header">
         <div>
-          <h1>Paramètres</h1>
-          <p className="page-header__sub">Gérez vos préférences et la sécurité de votre compte.</p>
+          <h1>{t('settings.title')}</h1>
+          <p className="page-header__sub">{t('settings.subtitle')}</p>
         </div>
       </header>
 
       <div className="settings-grid">
 
-        {/* A — Informations personnelles */}
-        <Section
-          title="Informations personnelles"
-          desc="Modifiez votre nom et votre numéro de téléphone."
-        >
-          {editingProfile ? (
-            <>
-              <div className="form-grid">
-                <label className="field">
-                  <span>Nom complet</span>
-                  <input
-                    value={profileForm.name}
-                    onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
-                  />
-                  {profileErr.name && <span className="field-error">{profileErr.name}</span>}
-                </label>
-                <label className="field">
-                  <span>Téléphone</span>
-                  <input
-                    value={profileForm.phone}
-                    onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
-                    placeholder="+222 XXXXXXXX"
-                  />
-                </label>
-              </div>
-              <div className="wizard-actions" style={{ marginTop: '1rem' }}>
-                <button type="button" className="btn btn--ghost" onClick={() => { setEditingProfile(false); setProfileErr({}); }}>
-                  Annuler
-                </button>
-                <button type="button" className="btn btn--primary" onClick={saveProfile}>
-                  Enregistrer
-                </button>
-              </div>
-            </>
-          ) : (
-            <>
-              <dl className="profile-dl">
-                <div className="profile-dl__row">
-                  <dt>Nom</dt>
-                  <dd>{profile.name || '—'}</dd>
-                </div>
-                <div className="profile-dl__row">
-                  <dt>Téléphone</dt>
-                  <dd>{profile.phone || '—'}</dd>
-                </div>
-              </dl>
-              <button
-                type="button"
-                className="btn btn--ghost btn--sm"
-                style={{ marginTop: '1rem' }}
-                onClick={() => { setProfileForm(profile); setEditingProfile(true); }}
-              >
-                Modifier
-              </button>
-            </>
-          )}
+        {/* A — Informations du compte */}
+        <Section title={t('settings.accountTitle')} desc={t('settings.accountDesc')}>
+          <dl className="profile-dl">
+            <div className="profile-dl__row">
+              <dt>{t('settings.phone')}</dt>
+              <dd>{accountInfo.phone || '—'}</dd>
+            </div>
+            <div className="profile-dl__row">
+              <dt>{t('profile.role')}</dt>
+              <dd><span className="badge badge--ok">{accountInfo.role}</span></dd>
+            </div>
+          </dl>
         </Section>
 
         {/* B — Sécurité */}
-        <Section
-          title="Sécurité"
-          desc="Changez votre mot de passe via un code OTP envoyé sur votre téléphone."
-        >
-          <PasswordSection addToast={addToast} />
+        <Section title={t('settings.securityTitle')} desc={t('settings.securityDesc')}>
+          <PasswordSection addToast={addToast} currentPhone={accountInfo.phone} t={t} />
         </Section>
 
         {/* C — Langue */}
-        <Section
-          title="Langue"
-          desc="Choisissez la langue d'affichage de l'interface."
-        >
+        <Section title={t('settings.langTitle')} desc={t('settings.langDesc')}>
           <div className="settings-option-group">
-            {[
-              { code: 'fr', label: 'Français' },
-              { code: 'ar', label: 'العربية' },
-            ].map(({ code, label }) => (
+            {LANG_OPTIONS.map(({ code, label }) => (
               <button
                 key={code}
                 type="button"
                 className={`settings-option-btn ${locale === code ? 'settings-option-btn--active' : ''}`}
-                onClick={() => { setLocale(code); addToast(`Langue changée : ${label}`); }}
+                onClick={() => { setLocale(code); addToast(`${t('settings.langChanged')} ${label}`); }}
               >
                 {label}
               </button>
@@ -272,20 +259,14 @@ export default function SuperAdminSettingsPage() {
         </Section>
 
         {/* D — Thème */}
-        <Section
-          title="Thème"
-          desc="Choisissez l'apparence de l'interface."
-        >
+        <Section title={t('settings.themeTitle')} desc={t('settings.themeDesc')}>
           <div className="settings-option-group">
-            {[
-              { value: 'light', label: 'Clair', icon: '☀️' },
-              { value: 'dark',  label: 'Sombre', icon: '🌙' },
-            ].map(({ value, label, icon }) => (
+            {THEME_OPTIONS.map(({ value, label, icon }) => (
               <button
                 key={value}
                 type="button"
                 className={`settings-option-btn settings-option-btn--theme ${theme === value ? 'settings-option-btn--active' : ''}`}
-                onClick={() => { applyTheme(value); addToast(`Thème : ${label}`); }}
+                onClick={() => { applyTheme(value); addToast(`${t('settings.themeChanged')} ${label}`); }}
               >
                 {icon} {label}
               </button>
@@ -294,23 +275,16 @@ export default function SuperAdminSettingsPage() {
         </Section>
 
         {/* E — Préférences générales */}
-        <Section
-          title="Préférences générales"
-          desc="Options supplémentaires de comportement de l'interface."
-        >
+        <Section title={t('settings.prefsTitle')} desc={t('settings.prefsDesc')}>
           <div className="settings-pref-list">
-            {[
-              { label: 'Notifications', desc: 'Afficher les alertes système dans la barre de navigation.', active: true },
-              { label: 'Animations', desc: 'Activer les transitions et animations de l\'interface.', active: true },
-              { label: 'Recherche globale', desc: 'Activer le raccourci ⌘K pour la recherche rapide.', active: true },
-            ].map(({ label, desc, active }) => (
+            {PREF_OPTIONS.map(({ label, desc, active }) => (
               <div key={label} className="settings-pref-row">
                 <div>
                   <strong>{label}</strong>
                   <p>{desc}</p>
                 </div>
                 <span className={`badge ${active ? 'badge--ok' : 'badge--off'}`}>
-                  {active ? 'Activé' : 'Désactivé'}
+                  {active ? t('settings.prefEnabled') : t('settings.prefDisabled')}
                 </span>
               </div>
             ))}
