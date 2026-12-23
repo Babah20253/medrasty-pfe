@@ -14,15 +14,18 @@ const Icon = ({ children, size = 24, className = '' }) => (
   </svg>
 );
 
-export const GridIcon = (props) => (
-  <Icon {...props}>
-    <path
-      fillRule="evenodd"
-      clipRule="evenodd"
-      d="M5.5 3.25C4.25736 3.25 3.25 4.25736 3.25 5.5V8.99998C3.25 10.2426 4.25736 11.25 5.5 11.25H9C10.2426 11.25 11.25 10.2426 11.25 8.99998V5.5C11.25 4.25736 10.2426 3.25 9 3.25H5.5ZM4.75 5.5C4.75 5.08579 5.08579 4.75 5.5 4.75H9C9.41421 4.75 9.75 5.08579 9.75 5.5V8.99998C9.75 9.41419 9.41421 9.74998 9 9.74998H5.5C5.08579 9.74998 4.75 9.41419 4.75 8.99998V5.5ZM5.5 12.75C4.25736 12.75 3.25 13.7574 3.25 15V18.5C3.25 19.7426 4.25736 20.75 5.5 20.75H9C10.2426 20.75 11.25 19.7427 11.25 18.5V15C11.25 13.7574 10.2426 12.75 9 12.75H5.5ZM4.75 15C4.75 14.5858 5.08579 14.25 5.5 14.25H9C9.41421 14.25 9.75 14.5858 9.75 15V18.5C9.75 18.9142 9.41421 19.25 9 19.25H5.5C5.08579 19.25 4.75 18.9142 4.75 18.5V15ZM12.75 5.5C12.75 4.25736 13.7574 3.25 15 3.25H18.5C19.7426 3.25 20.75 4.25736 20.75 5.5V8.99998C20.75 10.2426 19.7426 11.25 18.5 11.25H15C13.7574 11.25 12.75 10.2426 12.75 8.99998V5.5ZM15 4.75C14.5858 4.75 14.25 5.08579 14.25 5.5V8.99998C14.25 9.41419 14.5858 9.74998 15 9.74998H18.5C18.9142 9.74998 19.25 9.41419 19.25 8.99998V5.5C19.25 5.08579 18.9142 4.75 18.5 4.75H15ZM15 12.75C13.7574 12.75 12.75 13.7574 12.75 15V18.5C12.75 19.7426 13.7574 20.75 15 20.75H18.5C19.7426 20.75 20.75 19.7427 20.75 18.5V15C20.75 13.7574 19.7426 12.75 18.5 12.75H15ZM14.25 15C14.25 14.5858 14.5858 14.25 15 14.25H18.5C18.9142 14.25 19.25 14.5858 19.25 15V18.5C19.25 18.9142 18.9142 19.25 18.5 19.25H15C14.5858 19.25 14.25 18.9142 14.25 18.5V15Z"
-      fill="currentColor"
-    />
-  </Icon>
+/* fa-tachometer-alt (Font Awesome 5 Solid — path exact, viewBox 576×512) */
+export const GridIcon = ({ size = 22, className = '' }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 576 512"
+    fill="currentColor"
+    aria-hidden
+    className={className}
+  >
+    <path d="M288 32C128.94 32 0 160.94 0 320c0 52.8 14.25 102.26 39.06 144.8 5.61 9.62 16.3 15.2 27.44 15.2h443c11.14 0 21.83-5.58 27.44-15.2C561.75 422.26 576 372.8 576 320c0-159.06-128.94-288-288-288zm0 64c14.71 0 26.58 10.13 30.32 23.65-1.11 2.26-2.46 4.38-3.45 6.78l-10.62 25.35a31.91 31.91 0 01-16.25 4.22c-17.64 0-32-14.36-32-32s14.36-32 32-32zm-96 64c14.71 0 26.58 10.13 30.32 23.65-1.11 2.26-2.46 4.38-3.45 6.78l-10.62 25.35A31.91 31.91 0 01192 221c-17.64 0-32-14.36-32-32s14.36-32 32-32zm-128 192c-17.64 0-32-14.36-32-32s14.36-32 32-32 32 14.36 32 32-14.36 32-32 32zm56.64-96c-17.64 0-32-14.36-32-32s14.36-32 32-32 32 14.36 32 32-14.36 32-32 32zm199.36 32c-7.23 16.55-23.78 28-43 28-26.51 0-48-21.49-48-48s21.49-48 48-48c4.28 0 8.44.59 12.41 1.66l-19.26-46.05c-3.28-7.86-1.98-16.78 3.42-23.47 4.89-6.04 14.31-9.43 21.88-7.28L384 192l32 76.77c.62 1.48.93 3.02 1.38 4.55A95.93 95.93 0 01384 288c0 13.78 2.98 26.86 8 38.71zM480 352c-17.64 0-32-14.36-32-32s14.36-32 32-32 32 14.36 32 32-14.36 32-32 32z"/>
+  </svg>
 );
 
 export const TableIcon = (props) => (
@@ -109,26 +112,15 @@ export const HorizontaLDots = (props) => (
   </Icon>
 );
 
-export const MenuToggleIcon = ({ open }) =>
-  open ? (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-      <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M6.22 7.28a.75.75 0 011.06 0L12 10.94l4.72-4.72a.75.75 0 111.06 1.06L13.06 12l4.72 4.72a.75.75 0 11-1.06 1.06L12 13.06l-4.72 4.72a.75.75 0 11-1.06-1.06L10.94 12 6.22 7.28a.75.75 0 010-1.06z"
-        fill="currentColor"
-      />
-    </svg>
-  ) : (
-    <svg width="16" height="12" viewBox="0 0 16 12" fill="none">
-      <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M0.583 1C0.583.586.919.25 1.333.25h13.333c.415 0 .75.336.75.75S14.08 1.75 13.667 1.75H1.333A.75.75 0 010.583 11c0 .414.336.75.75.75h13.334c.414 0 .75-.336.75-.75S14.414 10.25 13.667 10.25H1.333A.75.75 0 01.583 11zm0-5.75A.75.75 0 01.919 5.25h6.667a.75.75 0 010 1.5H1.333a.75.75 0 01-.75-.75V5.25z"
-        fill="currentColor"
-      />
-    </svg>
-  );
+export const MenuToggleIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+    <rect x="2.5" y="3" width="15" height="14" rx="2.5" stroke="currentColor" strokeWidth="1.5"/>
+    <line x1="7.5" y1="3" x2="7.5" y2="17" stroke="currentColor" strokeWidth="1.5"/>
+    <line x1="10.5" y1="7.5" x2="14.5" y2="7.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+    <line x1="10.5" y1="10" x2="14.5" y2="10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+    <line x1="10.5" y1="12.5" x2="14.5" y2="12.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+  </svg>
+);
 
 export const SearchIcon = () => (
   <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
@@ -249,6 +241,16 @@ export const UserCircleIcon = (props) => (
       strokeWidth="1.5"
       strokeLinecap="round"
     />
+  </Icon>
+);
+
+export const DocumentsNavIcon = (props) => (
+  <Icon {...props}>
+    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <polyline points="14 2 14 8 20 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <line x1="16" y1="13" x2="8" y2="13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <line x1="16" y1="17" x2="8" y2="17" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <polyline points="10 9 9 9 8 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
   </Icon>
 );
 

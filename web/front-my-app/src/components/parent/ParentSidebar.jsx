@@ -1,101 +1,57 @@
-import React, { useCallback, useMemo } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import React from 'react';
 import { useLanguage } from '../../context/LanguageContext';
-import { useSidebar } from '../../context/SidebarContext';
-import {
-  AcademicNavIcon,
-  CalendarCheckIcon,
-  GridIcon,
-  HorizontaLDots,
-  MegaphoneIcon,
-  SettingsNavIcon,
-  UsersIcon,
-} from '../icons/NavIcons';
+import { useParent } from '../../context/ParentContext';
+import { AcademicNavIcon, GridIcon, MegaphoneIcon, UsersIcon } from '../icons/NavIcons';
+import DashboardSidebar from '../sidebar/DashboardSidebar';
 
-const NAV_CONFIG = [
-  { key: 'parent.nav.home', path: '/parent', icon: <GridIcon /> },
-  { key: 'parent.nav.children', path: '/parent/children', icon: <UsersIcon /> },
-  { key: 'parent.nav.academic', path: '/parent/academic', icon: <AcademicNavIcon /> },
-  { key: 'parent.nav.announcements', path: '/parent/announcements', icon: <MegaphoneIcon /> },
-];
+const MessageIcon = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+  </svg>
+);
+const BellIcon = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+    <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+  </svg>
+);
+
+const AbsenceIcon = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+    <line x1="16" y1="2" x2="16" y2="6"/>
+    <line x1="8" y1="2" x2="8" y2="6"/>
+    <line x1="3" y1="10" x2="21" y2="10"/>
+    <line x1="9" y1="15" x2="15" y2="15"/>
+  </svg>
+);
 
 export default function ParentSidebar() {
   const { t } = useLanguage();
-  const { isExpanded, isMobileOpen, isHovered, setIsHovered, closeMobile } = useSidebar();
-  const location = useLocation();
+  const { unreadNotificationCount, school } = useParent();
+  const isUniversity = school?.type === 'university';
 
-  const navItems = useMemo(
-    () => NAV_CONFIG.map((item) => ({ ...item, name: t(item.key) })),
-    [t]
-  );
-
-  const showLabels = isExpanded || isHovered || isMobileOpen;
-
-  const isActive = useCallback(
-    (path) => {
-      if (path === '/parent') return location.pathname === '/parent';
-      return location.pathname.startsWith(path);
+  const navConfig = [
+    { key: 'home',          label: t('parent.nav.home'),          path: '/parent',               icon: <GridIcon />        },
+    !isUniversity && { key: 'children', label: t('parent.nav.children'), path: '/parent/children', icon: <UsersIcon /> },
+    { key: 'academic',      label: t('parent.nav.academic'),      path: '/parent/academic',      icon: <AcademicNavIcon /> },
+    { key: 'announcements', label: t('parent.nav.announcements'), path: '/parent/announcements', icon: <MegaphoneIcon />   },
+    !isUniversity && { key: 'absences', label: t('parent.nav.absences'), path: '/parent/absences', icon: <AbsenceIcon /> },
+    {
+      key: 'notifications',
+      label: t('parent.dashboard.notifications'),
+      path: '/parent/notifications',
+      icon: <BellIcon />,
+      badge: unreadNotificationCount > 0 ? unreadNotificationCount : null,
     },
-    [location.pathname]
-  );
-
-  const asideClass = [
-    'app-sidebar',
-    showLabels ? 'app-sidebar--wide' : 'app-sidebar--narrow',
-    isMobileOpen ? 'app-sidebar--mobile-open' : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
+  ].filter(Boolean);
 
   return (
-    <aside
-      className={asideClass}
-      onMouseEnter={() => !isExpanded && setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-    >
-      <div className={`app-sidebar__brand ${!showLabels ? 'app-sidebar__brand--center' : ''}`}>
-        <div className="app-sidebar__brand-static">
-          <img src={`${process.env.PUBLIC_URL}/images/logo/logo-icon.svg`} alt="Medrasty" width={32} height={32} />
-          {showLabels && <span className="app-sidebar__brand-label">Medrasty Dashboard</span>}
-        </div>
-      </div>
-
-      <div className="app-sidebar__scroll no-scrollbar">
-        <nav className="app-sidebar__nav">
-          <h2 className={`app-sidebar__heading ${!showLabels ? 'app-sidebar__heading--center' : ''}`}>
-            {showLabels ? t('parent.nav.navigation') : <HorizontaLDots size={24} />}
-          </h2>
-          <ul className="app-sidebar__menu">
-            {navItems.map((nav) => (
-              <li key={nav.path}>
-                <Link
-                  to={nav.path}
-                  onClick={closeMobile}
-                  className={`menu-item ${isActive(nav.path) ? 'menu-item--active' : 'menu-item--inactive'} ${!showLabels ? 'menu-item--center' : ''}`}
-                >
-                  <span className={`menu-item__icon ${isActive(nav.path) ? 'menu-item__icon--active' : 'menu-item__icon--inactive'}`}>
-                    {nav.icon}
-                  </span>
-                  {showLabels && <span className="menu-item__text">{nav.name}</span>}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </div>
-
-      <div className="app-sidebar__bottom">
-        <Link
-          to="/parent/settings"
-          onClick={closeMobile}
-          className={`menu-item ${isActive('/parent/settings') ? 'menu-item--active' : 'menu-item--inactive'} ${!showLabels ? 'menu-item--center' : ''}`}
-        >
-          <span className={`menu-item__icon ${isActive('/parent/settings') ? 'menu-item__icon--active' : 'menu-item__icon--inactive'}`}>
-            <SettingsNavIcon />
-          </span>
-          {showLabels && <span className="menu-item__text">Paramètres</span>}
-        </Link>
-      </div>
-    </aside>
+    <DashboardSidebar
+      navConfig={navConfig}
+      heading={t('parent.nav.navigation')}
+      mobileItems={navConfig}
+      rootPath="/parent"
+    />
   );
 }

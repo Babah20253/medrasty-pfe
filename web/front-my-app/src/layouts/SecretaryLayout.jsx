@@ -6,6 +6,7 @@ import SecretarySidebar from '../components/secretary/SecretarySidebar';
 import SecretaryTopBar from '../components/secretary/SecretaryTopBar';
 import { useTheme } from '../components/TopBar';
 import { SidebarProvider, useSidebar } from '../context/SidebarContext';
+import { MeProvider } from '../context/MeContext';
 
 function LayoutContent() {
   const { isExpanded, isHovered } = useSidebar();
@@ -22,7 +23,7 @@ function LayoutContent() {
         className={`app-main ${sidebarOffset ? 'app-main--expanded' : 'app-main--collapsed'}`}
       >
         <SecretaryTopBar theme={theme} onThemeToggle={toggle} />
-        <main className="page-content">
+        <main className="page-content" style={{ paddingBottom: 'max(2.5rem, calc(64px + 0.5rem))' }}>
           <div className="page-inner">
             <Outlet />
           </div>
@@ -35,8 +36,10 @@ function LayoutContent() {
 
 export default function SecretaryLayout() {
   return (
-    <SidebarProvider>
-      <LayoutContent />
-    </SidebarProvider>
+    <MeProvider>
+      <SidebarProvider>
+        <LayoutContent />
+      </SidebarProvider>
+    </MeProvider>
   );
 }

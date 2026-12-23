@@ -1,6 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { usePortalLogout } from '../../hooks/usePortalLogout';
+import { useMe } from '../../context/MeContext';
+
+const BASE = (process.env.REACT_APP_API_URL || 'http://localhost:8000').replace(/\/$/, '');
+function toAbsolute(url) {
+  if (!url) return null;
+  return url.startsWith('http') ? url : `${BASE}${url}`;
+}
 
 function UserChevron({ open }) {
   return (
@@ -30,27 +37,16 @@ export default function DashboardUserMenu({
   headLines = [],
   children,
   clearStorageOnLogout = false,
-  photoKey = null,
+  institutionName = null,
+  institutionLogo = null,
 }) {
   const { t } = useLanguage();
+  const { me } = useMe();
   const onLogout = usePortalLogout({ clearMedrastyStorage: clearStorageOnLogout });
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
-  const readPhoto = () => {
-    if (!photoKey) return null;
-    try { return localStorage.getItem(photoKey) || null; } catch (_) { return null; }
-  };
-  const [photo, setPhoto] = useState(readPhoto);
-
-  /* Mise à jour immédiate quand la photo change */
-  useEffect(() => {
-    const handler = (e) => {
-      if (e.detail?.key === photoKey) setPhoto(readPhoto());
-    };
-    window.addEventListener('medrasty-photo-update', handler);
-    return () => window.removeEventListener('medrasty-photo-update', handler);
-  }, [photoKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const photo = toAbsolute(me?.profile_photo) || null;
 
   useEffect(() => {
     const onDoc = (e) => {
@@ -94,10 +90,27 @@ export default function DashboardUserMenu({
               </span>
             )}
             <div className="app-header__user-dropdown-head">
-              <strong>{headTitle}</strong>
-              {headLines.map((line) => (
-                <span key={line}>{line}</span>
+              <strong>{typeof headTitle === 'string' ? headTitle : ''}</strong>
+              {headLines.map((line, i) => (
+                <span key={i}>{line}</span>
               ))}
+              {(institutionName || institutionLogo) && (
+                <div className="app-header__user-institution">
+                  {institutionLogo && (
+                    <img
+                      src={institutionLogo}
+                      alt=""
+                      className="app-header__user-inst-logo"
+                      aria-hidden
+                    />
+                  )}
+                  {institutionName && (
+                    <span className="app-header__user-inst-name">
+                      {typeof institutionName === 'string' ? institutionName : ''}
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 

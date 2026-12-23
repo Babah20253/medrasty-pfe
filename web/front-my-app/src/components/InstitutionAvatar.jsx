@@ -10,8 +10,8 @@ function initialsFromName(name) {
 export default function InstitutionAvatar({ institution, size = 40 }) {
   const { logo, image, name, type } = institution;
 
-  /* 1. Logo uploadé (base64) */
-  if (logo && logo.startsWith('data:')) {
+  /* 1. Logo base64 ou URL serveur (http/https) */
+  if (logo && (logo.startsWith('data:') || logo.startsWith('http://') || logo.startsWith('https://'))) {
     return (
       <img
         src={logo}
@@ -27,7 +27,7 @@ export default function InstitutionAvatar({ institution, size = 40 }) {
   if (image) {
     return (
       <img
-        src={`${process.env.PUBLIC_URL}${image}`}
+        src={image.startsWith('http') ? image : `${process.env.PUBLIC_URL}${image}`}
         alt=""
         className="inst-avatar inst-avatar--img"
         width={size}

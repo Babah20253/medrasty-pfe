@@ -1,12 +1,13 @@
 import React from 'react';
 import { useLanguage } from '../../context/LanguageContext';
-import { EyeIcon, PenIcon, TrashIcon } from '../icons/ActionIcons';
+import { EyeIcon, PenIcon, TrashIcon, FileIcon } from '../icons/ActionIcons';
 
 export function RowActions({ children, className = 'row-actions' }) {
   return <div className={className}>{children}</div>;
 }
 
 export function ViewIconButton({ onClick, label, className = '' }) {
+  const { t } = useLanguage();
   const handleClick = (e) => {
     e.stopPropagation();
     onClick?.(e);
@@ -17,8 +18,8 @@ export function ViewIconButton({ onClick, label, className = '' }) {
       type="button"
       className={`btn-icon btn-icon--view ${className}`.trim()}
       onClick={handleClick}
-      aria-label={label ?? 'Voir'}
-      title={label ?? 'Voir'}
+      aria-label={label ?? t('common.view')}
+      title={label ?? t('common.view')}
     >
       <EyeIcon size={17} />
     </button>
@@ -65,6 +66,24 @@ export function DeleteIconButton({ onClick, label, className = '' }) {
       title={aria}
     >
       <TrashIcon size={17} />
+    </button>
+  );
+}
+
+export function DocsIconButton({ onClick, label, className = '' }) {
+  const handleClick = (e) => {
+    e.stopPropagation();
+    onClick?.(e);
+  };
+  return (
+    <button
+      type="button"
+      className={`btn-icon btn-icon--view ${className}`.trim()}
+      onClick={handleClick}
+      aria-label={label ?? 'Documents'}
+      title={label ?? 'Documents'}
+    >
+      <FileIcon size={17} />
     </button>
   );
 }

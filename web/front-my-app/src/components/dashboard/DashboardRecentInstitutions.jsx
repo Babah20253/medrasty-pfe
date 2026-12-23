@@ -20,7 +20,7 @@ export default function DashboardRecentInstitutions() {
       <div className="dash-panel__head dash-panel__head--actions">
         <h3>{t('dashboard.recentInstitutions')}</h3>
         <div className="dash-panel__actions">
-          <Link to="/institutions" className="btn btn--ghost btn--sm">
+          <Link to="/admin/institutions" className="btn btn--ghost btn--sm">
             {t('dashboard.allInstitutionsLink')}
           </Link>
         </div>
@@ -40,7 +40,7 @@ export default function DashboardRecentInstitutions() {
               <tr>
                 <td colSpan={4} className="empty-msg">
                   Aucune institution.{' '}
-                  <Link to="/institution">Créer une institution</Link>
+                  <Link to="/admin/institution">Créer une institution</Link>
                 </td>
               </tr>
             ) : (

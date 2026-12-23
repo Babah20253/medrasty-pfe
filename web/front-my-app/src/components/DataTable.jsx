@@ -1,14 +1,16 @@
 import React from 'react';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function DataTable({
   columns,
   rows,
-  emptyMessage = 'Aucune donnée.',
+  emptyMessage,
   onRowClick,
   getRowClassName,
 }) {
+  const { t } = useLanguage();
   if (!rows?.length) {
-    return <p className="empty-msg">{emptyMessage}</p>;
+    return <p className="empty-msg">{emptyMessage ?? t('ui.comp.noData')}</p>;
   }
 
   return (

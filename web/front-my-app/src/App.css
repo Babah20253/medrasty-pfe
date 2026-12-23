@@ -1,4 +1,191 @@
 /* ═══════════════════════════════════════════
+   DOCUMENTS PAGE
+═══════════════════════════════════════════ */
+.doc3-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-top: 0.5rem;
+}
+
+.doc3-card {
+  background: var(--card-bg, #fff);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl, 1rem);
+  padding: 1.5rem 1.75rem;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+  transition: box-shadow 0.2s;
+}
+
+.doc3-card:hover { box-shadow: 0 4px 18px rgba(0,0,0,0.09); }
+
+[data-theme='dark'] .doc3-card { background: var(--card-bg, #1e2433); }
+
+.doc3-card__top {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.doc3-card__icon-wrap {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: rgba(29,111,66,0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.doc3-card__info { flex: 1; }
+
+.doc3-card__title {
+  font-size: 0.97rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 0.2rem;
+}
+
+.doc3-card__subtitle {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-family: monospace;
+}
+
+.doc3-card__action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.doc3-card__error {
+  font-size: 0.75rem;
+  color: #f04438;
+  margin: 0;
+}
+
+.doc3-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 1.1rem;
+  border: none;
+  border-radius: var(--radius-lg);
+  background: #1d6f42;
+  color: #fff;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s, box-shadow 0.18s, transform 0.12s;
+  box-shadow: 0 2px 8px rgba(29,111,66,0.25);
+  white-space: nowrap;
+}
+
+.doc3-btn:hover:not(:disabled) {
+  background: #165c36;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(29,111,66,0.35);
+}
+
+.doc3-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+
+.doc3-btn--done {
+  background: #12b76a;
+  box-shadow: 0 2px 8px rgba(18,183,106,0.25);
+}
+
+.doc3-btn__spinner {
+  width: 13px;
+  height: 13px;
+  border: 2px solid rgba(255,255,255,0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: doc3spin 0.7s linear infinite;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+@keyframes doc3spin { to { transform: rotate(360deg); } }
+
+/* ——— Bouton téléchargement style slide-icon ——— */
+.dl2-btn {
+  --main-color: #dedede;
+  --bg-color: #323232;
+  --bg-color-sub: #222;
+  position: relative;
+  width: 150px;
+  height: 40px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  border: 2px solid var(--main-color);
+  box-shadow: 4px 4px var(--main-color);
+  background-color: var(--bg-color);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: all 0.3s;
+  direction: ltr;
+}
+
+.dl2-btn__text {
+  transform: translateX(21px);
+  color: #dedede;
+  font-weight: 600;
+  font-size: 14px;
+  transition: all 0.3s;
+  white-space: nowrap;
+}
+
+.dl2-btn__icon {
+  position: absolute;
+  transform: translateX(109px);
+  height: 100%;
+  width: 39px;
+  background-color: var(--bg-color-sub);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+}
+
+.dl2-btn:hover .dl2-btn__text {
+  color: transparent;
+}
+
+.dl2-btn:hover .dl2-btn__icon {
+  width: 148px;
+  transform: translateX(0);
+}
+
+.dl2-btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0px 0px var(--main-color);
+}
+
+.dl2-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.dl2-btn--done {
+  --main-color: #01e056;
+  --bg-color-sub: #017a30;
+}
+
+.doc3-card__desc {
+  font-size: 0.87rem;
+  color: var(--text-muted);
+  line-height: 1.75;
+  margin: 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+/* ═══════════════════════════════════════════
    LANDING PAGE
 ═══════════════════════════════════════════ */
 .landing {
@@ -87,7 +274,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   cursor: pointer;
-  text-align: left;
+  text-align: start;
   transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
   box-shadow: var(--shadow);
 }
@@ -293,6 +480,10 @@
   width: var(--sidebar-narrow);
 }
 
+.app-sidebar--narrow .app-sidebar__brand {
+  display: none;
+}
+
 @media (max-width: 1023px) {
   .app-sidebar {
     margin-top: var(--header-height);
@@ -406,7 +597,7 @@
   background: none;
   cursor: pointer;
   color: inherit;
-  text-align: left;
+  text-align: start;
   transition: background 0.2s, color 0.2s;
 }
 
@@ -477,6 +668,64 @@
   color: var(--accent-text);
 }
 
+/* ——— Sidebar submenu (sous-menu Secrétaire directeur) ——— */
+.app-sidebar__submenu {
+  overflow: hidden;
+  transition: height 0.25s ease;
+}
+
+.app-sidebar__submenu ul {
+  list-style: none;
+  margin: 0;
+  padding: 0.25rem 0 0.25rem 0;
+}
+
+.menu-item--sub {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.75rem;
+  padding-inline: 2.75rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  text-decoration: none;
+  width: 100%;
+  transition: background 0.18s, color 0.18s;
+}
+
+.menu-item--sub.menu-item--inactive {
+  color: var(--gray-500);
+}
+
+.menu-item--sub.menu-item--inactive:hover {
+  background: var(--bg-hover);
+  color: var(--gray-700);
+}
+
+[data-theme='dark'] .menu-item--sub.menu-item--inactive:hover {
+  color: var(--gray-300);
+}
+
+.menu-item--sub.menu-item--active {
+  background: var(--bg-active);
+  color: var(--accent-text);
+  font-weight: 500;
+}
+
+.menu-item__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: currentColor;
+  opacity: 0.5;
+}
+
+.menu-item--sub.menu-item--active .menu-item__dot {
+  opacity: 1;
+  background: var(--accent-text);
+}
+
 .menu-submenu {
   overflow: hidden;
   transition: height 0.3s ease;
@@ -526,6 +775,14 @@
   inset-inline-start: 0;
 }
 
+@media (max-width: 639px) {
+  .lang-switcher__menu {
+    inset-inline-end: auto;
+    left: 0;
+    right: auto;
+  }
+}
+
 .lang-switcher__option {
   display: flex;
   align-items: center;
@@ -556,50 +813,27 @@
   color: var(--gray-500);
 }
 
-/* RTL layout tweaks */
-[dir='rtl'] .app-sidebar {
-  left: auto;
-  right: 0;
-  border-right: none;
-  border-left: 1px solid var(--border);
-}
-
-[dir='rtl'] .app-main--expanded {
-  margin-left: 0;
-  margin-right: var(--sidebar-wide);
-}
-
-[dir='rtl'] .app-main--collapsed {
-  margin-left: 0;
-  margin-right: var(--sidebar-narrow);
-}
-
-@media (max-width: 1023px) {
-  [dir='rtl'] .app-sidebar {
-    transform: translateX(100%);
-  }
-  [dir='rtl'] .app-sidebar--mobile-open {
-    transform: translateX(0);
-  }
-  [dir='rtl'] .app-main--expanded,
-  [dir='rtl'] .app-main--collapsed {
-    margin-right: 0;
-  }
-}
-
-[dir='rtl'] .registry-table__grid th,
-[dir='rtl'] .registry-table__grid td,
-[dir='rtl'] .data-table th,
-[dir='rtl'] .data-table td {
+/* Arabic text alignment — layout stays LTR, only text aligns right */
+:lang(ar) .registry-table__grid th,
+:lang(ar) .registry-table__grid td,
+:lang(ar) .data-table th,
+:lang(ar) .data-table td {
   text-align: right;
 }
 
-[dir='rtl'] .inst-cell {
-  flex-direction: row-reverse;
+:lang(ar) .menu-item__text,
+:lang(ar) .app-sidebar__heading,
+:lang(ar) .kpi-card__label,
+:lang(ar) .dash-panel__head h3,
+:lang(ar) .dash-panel__sub,
+:lang(ar) .page-title,
+:lang(ar) .page-subtitle {
+  text-align: right;
+  direction: rtl;
 }
 
-[dir='rtl'] .inst-cell__text {
-  text-align: right;
+:lang(ar) * {
+  font-family: 'Cairo', sans-serif;
 }
 
 .menu-dropdown-item {
@@ -702,7 +936,7 @@
 }
 
 .app-header__toggle {
-  display: flex;
+  display: none;
   align-items: center;
   justify-content: center;
   width: 2.5rem;
@@ -730,8 +964,10 @@
 }
 
 .app-header__mobile-logo img {
-  height: 32px;
-  width: 32px;
+  height: 44px;
+  width: auto;
+  max-width: 180px;
+  object-fit: contain;
 }
 
 @media (min-width: 1024px) {
@@ -758,7 +994,8 @@
 .app-header__search input {
   width: 100%;
   height: 2.75rem;
-  padding: 0.625rem 3.25rem 0.625rem 1rem;
+  padding: 0.625rem 1rem;
+  padding-inline: 1rem 3.25rem;
   font-size: 14px;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -770,7 +1007,7 @@
 
 @media (max-width: 1023px) {
   .app-header__search input {
-    padding-right: 1rem;
+    padding-inline-end: 1rem;
   }
 }
 
@@ -789,7 +1026,7 @@
 
 .app-header__kbd {
   position: absolute;
-  right: 0.625rem;
+  inset-inline-end: 0.625rem;
   top: 50%;
   transform: translateY(-50%);
   display: none;
@@ -922,7 +1159,7 @@
 .app-header__avatar {
   width: 2.75rem;
   height: 2.75rem;
-  margin-right: 0.75rem;
+  margin-inline-end: 0.75rem;
   border-radius: 50%;
   background: var(--brand-500);
   color: #fff;
@@ -942,7 +1179,7 @@
 
 .app-header__user-name {
   display: none;
-  margin-right: 0.25rem;
+  margin-inline-end: 0.25rem;
   font-size: 14px;
   font-weight: 500;
 }
@@ -1048,6 +1285,37 @@ a.app-header__user-dropdown-item {
   color: var(--gray-500);
 }
 
+/* Institution row dans le dropdown */
+.app-header__user-institution {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.app-header__user-inst-logo {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.app-header__user-inst-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--brand-500);
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 140px;
+}
+
+
 .app-header__user-dropdown-list {
   list-style: none;
   margin: 1rem 0 0;
@@ -1057,7 +1325,7 @@ a.app-header__user-dropdown-item {
 
 .app-header__user-dropdown-item {
   width: 100%;
-  text-align: left;
+  text-align: start;
   padding: 0.5rem 0.75rem;
   border: none;
   border-radius: var(--radius-lg);
@@ -1179,7 +1447,7 @@ a.app-header__user-dropdown-item {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2394a3b8'%3E%3Cpath d='M6 8L1 3h10z'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.75rem center;
-  padding-right: 2rem;
+  padding-inline-end: 2rem;
 }
 
 .field select.field-select-list {
@@ -1433,7 +1701,7 @@ a.app-header__user-dropdown-item {
   padding: 0.75rem 1.25rem;
   font-size: 12px;
   font-weight: 500;
-  text-align: left;
+  text-align: start;
   color: var(--gray-500);
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
@@ -1539,7 +1807,7 @@ a.app-header__user-dropdown-item {
 .data-table th,
 .data-table td {
   padding: 1rem 1.25rem;
-  text-align: left;
+  text-align: start;
   border-bottom: 1px solid var(--border);
 }
 
@@ -1832,6 +2100,18 @@ a.app-header__user-dropdown-item {
   font-size: 0.9rem;
 }
 
+.dept-spec-tag {
+  display: inline-flex;
+  align-items: center;
+  background: #f0f4ff;
+  border: 1px solid #d0d9f5;
+  color: #3d5a99;
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
 .inline-add {
   display: flex;
   flex-wrap: wrap;
@@ -1914,10 +2194,91 @@ a.app-header__user-dropdown-item {
   gap: 0.5rem;
 }
 
+/* ——— ConfirmDialog redesign ——— */
+.cdialog-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 400;
+  padding: 1rem;
+  animation: cdialog-fade-in 0.15s ease;
+}
+
+@keyframes cdialog-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.cdialog {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+  padding: 2rem 1.75rem 1.75rem;
+  max-width: 380px;
+  width: 100%;
+  text-align: center;
+  animation: cdialog-scale-in 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes cdialog-scale-in {
+  from { transform: scale(0.88); opacity: 0; }
+  to   { transform: scale(1);    opacity: 1; }
+}
+
+.cdialog__icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  margin-bottom: 1.1rem;
+}
+
+.cdialog__icon-wrap--danger {
+  background: rgba(240, 68, 56, 0.1);
+  color: #f04438;
+}
+
+.cdialog__icon-wrap--warning {
+  background: rgba(248, 193, 54, 0.12);
+  color: #f8c136;
+}
+
+.cdialog__title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 0.5rem;
+}
+
+.cdialog__message {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin: 0 0 1.5rem;
+  line-height: 1.55;
+}
+
+.cdialog__actions {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: center;
+}
+
+.cdialog__actions .btn {
+  flex: 1;
+  justify-content: center;
+}
+
 .toast-stack {
   position: fixed;
   bottom: 1.5rem;
-  right: 1.5rem;
+  inset-inline-end: 1.5rem;
   z-index: 300;
   display: flex;
   flex-direction: column;
@@ -2561,7 +2922,7 @@ a.app-header__user-dropdown-item {
   flex-direction: row;
   align-items: center;
   gap: 0.5rem;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .field--checkbox {
@@ -2921,6 +3282,38 @@ a.app-header__user-dropdown-item {
   font-weight: 600;
 }
 
+/* ——— Staff list avatar ——— */
+.staff-list-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bg-active);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.staff-list-avatar--photo {
+  object-fit: cover;
+  display: block;
+}
+
+.profile-inst-logo {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  border-radius: 8px;
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  padding: 4px;
+}
+
 .profile-avatar-inst {
   font-size: 0.82rem;
   color: var(--text-muted);
@@ -2972,7 +3365,7 @@ a.app-header__user-dropdown-item {
   border: 1px solid var(--border);
   border-radius: 99px;
   padding: 0.1rem 0.45rem;
-  margin-left: 0.4rem;
+  margin-inline-start: 0.4rem;
   vertical-align: middle;
 }
 
@@ -3155,7 +3548,7 @@ input:disabled {
 }
 
 .filter-bar__type-btn + .filter-bar__type-btn {
-  border-left: 1px solid var(--border);
+  border-inline-start: 1px solid var(--border);
 }
 
 .filter-bar__type-btn:hover {
@@ -3178,7 +3571,8 @@ input:disabled {
 
 .filter-bar__search input {
   width: 100%;
-  padding: 0.45rem 0.75rem 0.45rem 2.1rem;
+  padding: 0.45rem 0.75rem;
+  padding-inline: 2.1rem 0.75rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--bg-input);
@@ -3194,7 +3588,7 @@ input:disabled {
 
 .filter-bar__search-icon {
   position: absolute;
-  left: 0.55rem;
+  inset-inline-start: 0.55rem;
   color: var(--text-muted);
   display: flex;
   align-items: center;
@@ -3262,7 +3656,7 @@ input:disabled {
   border-radius: 4px;
   object-fit: cover;
   vertical-align: middle;
-  margin-right: 0.4rem;
+  margin-inline-end: 0.4rem;
 }
 
 /* ——— UniversitySelect searchable ——— */
@@ -3278,12 +3672,16 @@ input:disabled {
 
 .search-select__input {
   width: 100%;
-  padding-right: 2rem !important;
+  padding-inline-end: 2rem !important;
+}
+
+.search-select__selected-logo + .search-select__input {
+  padding-inline-start: 0.4rem !important;
 }
 
 .search-select__clear {
   position: absolute;
-  right: 0.6rem;
+  inset-inline-end: 0.6rem;
   background: none;
   border: none;
   cursor: pointer;
@@ -3335,11 +3733,158 @@ input:disabled {
 .search-select__option-logo {
   font-size: 1.1rem;
   flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.search-select__option-logo img {
+  width: 28px;
+  height: 28px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.search-select__selected-logo {
+  width: 22px;
+  height: 22px;
+  object-fit: cover;
+  border-radius: 4px;
+  flex-shrink: 0;
+  margin-inline-start: 0.5rem;
 }
 
 .search-select__option-code {
   color: var(--text-muted);
   font-size: 0.8rem;
+}
+
+/* ——— TeacherSearchInput ——— */
+.teacher-search {
+  position: relative;
+}
+
+.teacher-search__input {
+  width: 100%;
+}
+
+.teacher-search__selected {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-surface);
+}
+
+.teacher-search__selected-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.teacher-search__selected-info strong {
+  font-size: 0.875rem;
+  color: var(--text-primary);
+}
+
+.teacher-search__selected-info span {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.teacher-search__clear {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 1rem;
+  padding: 0 0.25rem;
+  line-height: 1;
+}
+
+.teacher-search__clear:hover { color: var(--danger); }
+
+.teacher-search__dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  z-index: 300;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.teacher-search__option {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.6rem 0.9rem;
+  cursor: pointer;
+  transition: background var(--transition);
+}
+
+.teacher-search__option:hover { background: var(--bg-active); }
+
+.teacher-search__option-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.teacher-search__option-info strong {
+  font-size: 0.86rem;
+  color: var(--text-primary);
+}
+
+.teacher-search__option-info span {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.teacher-search__avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--bg-active);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.teacher-search__avatar--photo {
+  object-fit: cover;
+}
+
+.teacher-search__empty {
+  padding: 0.8rem 0.9rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 300;
 }
 
 .search-select__empty {
@@ -3415,19 +3960,19 @@ input:disabled {
   display: flex;
   flex-direction: column;
   padding: 0.5rem 0.85rem;
-  border-right: 1px solid var(--border);
+  border-inline-end: 1px solid var(--border);
   min-width: 110px;
   flex: 1;
   background: var(--bg-hover);
 }
 
 .hier-step:last-child {
-  border-right: none;
+  border-inline-end: none;
 }
 
 .hier-step--done {
   background: var(--accent-soft);
-  border-right-color: rgba(70, 95, 255, 0.15);
+  border-inline-end-color: rgba(70, 95, 255, 0.15);
 }
 
 .hier-step__label {
@@ -3607,4 +4152,2110 @@ input:disabled {
   font-size: 0.82rem;
   color: var(--text-muted);
   white-space: nowrap;
+}
+
+/* ——— kpi-grid 5-col modifier (université dashboard) ——— */
+@media (min-width: 1280px) {
+  .kpi-grid--5 {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+/* ——— btn--success ——— */
+.btn--success {
+  background: var(--success, #12b76a);
+  color: #fff;
+  border: none;
+}
+.btn--success:hover { opacity: 0.88; }
+
+/* ——— search-input ——— */
+.search-input {
+  width: 100%;
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-color, rgba(0,0,0,0.1));
+  background: var(--input-bg, transparent);
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  outline: none;
+}
+.search-input:focus { border-color: var(--brand-500, #465fff); }
+
+/* ——— Modal backdrop & box ——— */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.modal-box {
+  width: 100%;
+  max-width: 480px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.modal-box__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.1rem 1.5rem 0.75rem;
+  border-bottom: 1px solid var(--border-color, rgba(0,0,0,0.08));
+}
+
+.modal-box__header h3 { margin: 0; font-size: 1rem; }
+
+.modal-box__body { padding: 1.25rem 1.5rem; }
+
+.modal-box__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem 1.25rem;
+  border-top: 1px solid var(--border-color, rgba(0,0,0,0.08));
+}
+
+/* ——— detail-list (key/value pairs in modals) ——— */
+.detail-list { margin: 0; }
+
+.detail-list__row {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--border-color, rgba(0,0,0,0.06));
+  font-size: 0.9rem;
+}
+.detail-list__row:last-child { border-bottom: none; }
+.detail-list__row dt {
+  width: 140px;
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* ═══════════════════════════════════════════
+   BULLETIN PARENT
+═══════════════════════════════════════════ */
+.bulletin-card { padding: 1.75rem; }
+
+.bulletin-header {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  padding: 1rem 1.25rem;
+  background: rgba(70,95,255,0.04);
+  border: 1px solid rgba(70,95,255,0.14);
+  border-radius: var(--radius-xl, 12px);
+  margin-bottom: 1.5rem;
+}
+
+.bulletin-header__school {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.bulletin-header__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.bulletin-header__row {
+  display: flex;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+}
+
+.bulletin-header__row span {
+  color: var(--text-muted);
+  min-width: 80px;
+}
+
+.bulletin-table-wrap {
+  overflow-x: auto;
+  margin-bottom: 1.25rem;
+  border-radius: var(--radius-lg, 8px);
+  border: 1px solid var(--border-color, rgba(0,0,0,0.1));
+}
+
+/* ═══════════════════════════════════════════════
+   SUPERADMIN SHELL — thème Productly
+═══════════════════════════════════════════════ */
+
+/* ——— Variables : sidebar étroite + header compact ——— */
+.superadmin-shell {
+  --sidebar-wide: 230px;
+  --header-height: 70px;
+}
+
+/* ——— Fond principal ——— */
+.superadmin-shell .app-main {
+  background: #F4F5FA;
+}
+
+/* ══════════════════════════════════════
+   RTL — arabe (dir="rtl")
+   ══════════════════════════════════════ */
+
+/* Sidebar à droite */
+[dir="rtl"] .app-sidebar {
+  left: auto !important;
+  right: 0 !important;
+  border-right: none !important;
+  border-left: 1px solid var(--border) !important;
+}
+
+/* Contenu principal RTL — géré par inline style dans SuperAdminLayout.jsx */
+
+/* Mobile RTL — slide depuis la droite */
+@media (max-width: 1023px) {
+  [dir="rtl"] .app-sidebar {
+    transform: translateX(100%) !important;
+  }
+  [dir="rtl"] .app-sidebar--mobile-open {
+    transform: translateX(0) !important;
+  }
+}
+
+/* Sidebar superadmin RTL — border inversée */
+[dir="rtl"] .superadmin-shell .app-sidebar {
+  border-left: none !important;
+  border-right: none !important;
+}
+
+/* Icônes sidebar — margin inversé */
+[dir="rtl"] .superadmin-shell .menu-item__icon,
+[dir="rtl"] .superadmin-shell .menu-item__icon--inactive,
+[dir="rtl"] .superadmin-shell .menu-item__icon--active {
+  margin-right: 0 !important;
+  margin-left: 15px !important;
+}
+
+/* Chevron — côté gauche en RTL */
+[dir="rtl"] .superadmin-shell .menu-item__chevron {
+  margin-left: 0 !important;
+  margin-right: auto !important;
+}
+
+/* Barre active — droite au lieu de gauche */
+[dir="rtl"] .superadmin-shell .menu-item--active::before {
+  left: auto !important;
+  right: 0 !important;
+  border-radius: 3px 0 0 3px !important;
+}
+
+/* Sous-items — indent inversé */
+[dir="rtl"] .superadmin-shell .menu-submenu__list {
+  margin: 0 1.5rem 0 0 !important;
+}
+
+/* Heading sidebar — alignement droite */
+[dir="rtl"] .superadmin-shell .app-sidebar__heading,
+[dir="rtl"] .superadmin-shell .app-sidebar__dashboard-label {
+  text-align: right !important;
+}
+
+/* ══════════════════════════════════════
+   RTL — portails rôles (manager, teacher,
+   secretary, supervisor, parent)
+   ══════════════════════════════════════ */
+
+/* app-main — margin-right au lieu de margin-left en RTL */
+@media (min-width: 1024px) {
+  [dir="rtl"] .app-main--expanded {
+    margin-left: 0 !important;
+    margin-right: var(--sidebar-wide);
+  }
+  [dir="rtl"] .app-main--collapsed {
+    margin-left: 0 !important;
+    margin-right: var(--sidebar-narrow);
+  }
+}
+
+/* Sidebar border inversée */
+[dir="rtl"] .app-shell--manager .app-sidebar,
+[dir="rtl"] .app-shell--teacher .app-sidebar,
+[dir="rtl"] .app-shell--secretary .app-sidebar,
+[dir="rtl"] .app-shell--supervisor .app-sidebar,
+[dir="rtl"] .app-shell--parent .app-sidebar {
+  border-left: none !important;
+  border-right: none !important;
+}
+
+/* Icônes sidebar — margin inversé */
+[dir="rtl"] .app-shell--manager .menu-item__icon,
+[dir="rtl"] .app-shell--manager .menu-item__icon--inactive,
+[dir="rtl"] .app-shell--manager .menu-item__icon--active,
+[dir="rtl"] .app-shell--teacher .menu-item__icon,
+[dir="rtl"] .app-shell--teacher .menu-item__icon--inactive,
+[dir="rtl"] .app-shell--teacher .menu-item__icon--active,
+[dir="rtl"] .app-shell--secretary .menu-item__icon,
+[dir="rtl"] .app-shell--secretary .menu-item__icon--inactive,
+[dir="rtl"] .app-shell--secretary .menu-item__icon--active,
+[dir="rtl"] .app-shell--supervisor .menu-item__icon,
+[dir="rtl"] .app-shell--supervisor .menu-item__icon--inactive,
+[dir="rtl"] .app-shell--supervisor .menu-item__icon--active,
+[dir="rtl"] .app-shell--parent .menu-item__icon,
+[dir="rtl"] .app-shell--parent .menu-item__icon--inactive,
+[dir="rtl"] .app-shell--parent .menu-item__icon--active {
+  margin-right: 0 !important;
+  margin-left: 15px !important;
+}
+
+/* Chevron — côté gauche en RTL */
+[dir="rtl"] .app-shell--manager .menu-item__chevron,
+[dir="rtl"] .app-shell--teacher .menu-item__chevron,
+[dir="rtl"] .app-shell--secretary .menu-item__chevron,
+[dir="rtl"] .app-shell--supervisor .menu-item__chevron,
+[dir="rtl"] .app-shell--parent .menu-item__chevron {
+  margin-left: 0 !important;
+  margin-right: auto !important;
+}
+
+/* Sous-items — indent inversé */
+[dir="rtl"] .app-shell--manager .menu-submenu__list,
+[dir="rtl"] .app-shell--teacher .menu-submenu__list,
+[dir="rtl"] .app-shell--secretary .menu-submenu__list,
+[dir="rtl"] .app-shell--supervisor .menu-submenu__list,
+[dir="rtl"] .app-shell--parent .menu-submenu__list {
+  margin: 0 1.5rem 0 0 !important;
+}
+
+/* Heading sidebar — alignement droite */
+[dir="rtl"] .app-shell--manager .app-sidebar__heading,
+[dir="rtl"] .app-shell--teacher .app-sidebar__heading,
+[dir="rtl"] .app-shell--secretary .app-sidebar__heading,
+[dir="rtl"] .app-shell--supervisor .app-sidebar__heading,
+[dir="rtl"] .app-shell--parent .app-sidebar__heading {
+  text-align: right !important;
+}
+
+/* Barre active — droite au lieu de gauche */
+[dir="rtl"] .app-shell--manager .menu-item--active::before,
+[dir="rtl"] .app-shell--teacher .menu-item--active::before,
+[dir="rtl"] .app-shell--secretary .menu-item--active::before,
+[dir="rtl"] .app-shell--supervisor .menu-item--active::before,
+[dir="rtl"] .app-shell--parent .menu-item--active::before {
+  left: auto !important;
+  right: 0 !important;
+  border-radius: 3px 0 0 3px !important;
+}
+
+/* Boutons d'action — ordre fixe LTR même en RTL */
+[dir="rtl"] .row-actions {
+  direction: ltr !important;
+}
+
+/* Toggle dans row-actions — comportement LTR forcé */
+[dir="rtl"] .row-actions .action-toggle--on .action-toggle__thumb {
+  transform: translateX(1.25rem) !important;
+}
+
+/* Dropdown user — s'ouvre à gauche en RTL (trigger est à gauche) */
+[dir="rtl"] .app-header__user-dropdown {
+  right: auto !important;
+  left: 0 !important;
+}
+
+/* Padding interne header inversé */
+[dir="rtl"] .app-header__inner {
+  padding-right: 1.5rem !important;
+  padding-left: 1.5rem !important;
+}
+
+/* KPI cards RTL — icône à gauche, contenu à droite (flex RTL naturel) */
+[dir="rtl"] .dashboard-report-card .card-icon-wrap {
+  margin-left: 0 !important;
+  margin-right: 12px !important;
+}
+
+.superadmin-shell .page-content {
+  background: transparent;
+}
+
+/* ——— TopBar / Header — pleine largeur, hauteur fixe ——— */
+.superadmin-shell .app-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: var(--header-height);
+  z-index: 300;
+  background: #ffffff;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+  border-bottom: none;
+}
+.superadmin-shell .app-header__inner {
+  flex-direction: row !important;
+  align-items: center !important;
+  height: 100%;
+  padding: 0 1rem !important;
+  gap: 0 !important;
+}
+
+/* Bouton toggle sidebar — masqué sur mobile */
+.superadmin-shell .app-header__toggle {
+  display: none !important;
+}
+
+/* Bouton toggle sidebar — visible sur desktop uniquement */
+@media (min-width: 1024px) {
+  .superadmin-shell .app-header__toggle {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: auto !important;
+    height: auto !important;
+    background: none !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    cursor: pointer;
+    font-size: 17px;
+    color: #2b2f4c !important;
+    padding: 6px 10px !important;
+    border-radius: 0 !important;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+  .superadmin-shell .app-header__toggle:hover {
+    color: #f55d2c !important;
+    background: none !important;
+  }
+  .superadmin-shell .app-header__toggle:focus {
+    outline: none !important;
+    box-shadow: none !important;
+  }
+}
+
+/* Moitié gauche : hamburger + logo */
+.superadmin-shell .app-header__row--primary {
+  flex: 1 !important;
+  width: auto !important;
+  padding: 0 !important;
+  gap: 0.75rem !important;
+  border-bottom: none !important;
+  justify-content: flex-start !important;
+}
+
+/* Moitié droite : langue + user */
+.superadmin-shell .app-header__row--actions {
+  width: auto !important;
+  padding: 0 !important;
+  gap: 0.5rem !important;
+  border-top: none !important;
+  justify-content: flex-end !important;
+}
+
+/* Logo visible dans le header (tous écrans) */
+.superadmin-shell .app-header__mobile-logo {
+  display: flex !important;
+  align-items: center !important;
+}
+.superadmin-shell .app-header__mobile-logo img {
+  height: 44px;
+}
+
+/* Sidebar — démarre sous le header */
+.superadmin-shell .app-sidebar {
+  top: var(--header-height) !important;
+  height: calc(100vh - var(--header-height)) !important;
+}
+
+/* Main — padding-top pour compenser le header fixe */
+.superadmin-shell .app-main {
+  padding-top: var(--header-height);
+}
+
+/* ══════════════════════════════════════
+   SIDEBAR — sb-sidenav-dark exact
+   ══════════════════════════════════════ */
+
+/* Fond #2b2f4c */
+.superadmin-shell .app-sidebar {
+  background: #2b2f4c !important;
+  border-right: none !important;
+}
+
+/* Scrollbar orange */
+.superadmin-shell .app-sidebar__scroll::-webkit-scrollbar { width: 8px; height: 14px; }
+.superadmin-shell .app-sidebar__scroll::-webkit-scrollbar-button { width: 0; height: 0; display: none; }
+.superadmin-shell .app-sidebar__scroll::-webkit-scrollbar-thumb {
+  height: 4px;
+  border: 1px solid transparent;
+  background-clip: padding-box;
+  border-radius: 7px;
+  background-color: rgba(245, 93, 44, 0.8);
+}
+
+/* Section heading */
+.superadmin-shell .app-sidebar__heading {
+  font-size: 0.65rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: rgba(255, 255, 255, 0.4) !important;
+  padding: 1rem 1rem 0.35rem !important;
+  margin: 0 !important;
+}
+
+/* Logo label */
+.superadmin-shell .app-sidebar__brand-label {
+  color: white !important;
+}
+
+/* Logo déplacé dans le header → on masque le brand et son label dans la sidebar */
+.superadmin-shell .app-sidebar__brand {
+  display: none !important;
+}
+.superadmin-shell .app-sidebar__dashboard-label {
+  display: none !important;
+}
+
+/* Dashboard label — sous logo, au-dessus de NAVIGATION */
+.superadmin-shell .app-sidebar__dashboard-label {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.35);
+  padding: 0 1rem 10px;
+  margin-top: -8px;
+}
+
+/* ——— Lien principal ——— */
+.superadmin-shell .app-sidebar .menu-item {
+  display: flex !important;
+  align-items: center !important;
+  padding: 0.70rem 1rem !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  color: #c7c7c7 !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  border: none !important;
+  width: 100% !important;
+  text-align: start !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+  position: relative !important;
+  transition: color .15s !important;
+  gap: 0 !important;
+}
+
+/* Hover */
+.superadmin-shell .app-sidebar .menu-item:hover,
+.superadmin-shell .menu-item--inactive:hover {
+  color: #fff !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+/* Actif */
+.superadmin-shell .menu-item--active {
+  color: #fff !important;
+  background: transparent !important;
+  font-weight: 400 !important;
+  border-radius: 0 !important;
+}
+
+/* Icônes */
+.superadmin-shell .menu-item__icon,
+.superadmin-shell .menu-item__icon--inactive {
+  color: #c7c7c7 !important;
+  margin-right: 15px !important;
+  font-size: 0.9rem !important;
+  width: 18px !important;
+  text-align: center !important;
+  flex-shrink: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: color .15s !important;
+}
+.superadmin-shell .menu-item__icon--active {
+  color: #fff !important;
+}
+.superadmin-shell .menu-item--inactive:hover .menu-item__icon--inactive,
+.superadmin-shell .menu-item--inactive:hover .menu-item__icon {
+  color: #fff !important;
+}
+.superadmin-shell .menu-item--active .menu-item__icon--active {
+  color: #fff !important;
+}
+
+/* Texte */
+.superadmin-shell .menu-item__text {
+  color: inherit !important;
+}
+
+/* Chevron */
+.superadmin-shell .menu-item__chevron {
+  display: inline-block !important;
+  margin-left: auto !important;
+  color: #c7c7c7 !important;
+  font-size: 0.75rem !important;
+  flex-shrink: 0 !important;
+  transition: transform 0.15s ease !important;
+}
+.superadmin-shell .menu-item__chevron--open {
+  transform: rotate(180deg) !important;
+}
+
+/* ——— Sous-menu ——— */
+.superadmin-shell .menu-submenu {
+  overflow: hidden !important;
+  background: transparent !important;
+}
+.superadmin-shell .menu-submenu__list {
+  list-style: none !important;
+  margin: 0 0 0 1.5rem !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+/* Sous-items */
+.superadmin-shell .menu-dropdown-item {
+  display: flex !important;
+  align-items: center !important;
+  padding: 0.40rem 1rem !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  color: #c7c7c7 !important;
+  text-decoration: none !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  transition: color .15s !important;
+}
+.superadmin-shell .menu-dropdown-item:hover {
+  color: #fff !important;
+  background: transparent !important;
+}
+.superadmin-shell .menu-dropdown-item--active {
+  color: #fff !important;
+  font-weight: 400 !important;
+  background: transparent !important;
+}
+
+/* Cacher les points natifs */
+.superadmin-shell .menu-item__dot {
+  display: none !important;
+}
+
+/* (border-bottom header déjà géré dans le bloc TopBar ci-dessus) */
+
+/* Chevron visible sur mobile à côté de la photo */
+.superadmin-shell .app-header__user-chevron {
+  display: block !important;
+}
+
+/* La ligne primaire reste visible sur mobile aussi (hamburger + logo) */
+
+/* ——— Language switcher — style propre sans cercle ——— */
+.superadmin-shell .lang-switcher__btn {
+  width: auto !important;
+  height: auto !important;
+  border: 1px solid #dee2e6 !important;
+  border-radius: 6px !important;
+  background: #fff !important;
+  padding: 5px 10px !important;
+  gap: 6px !important;
+  color: #2b2f4c !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+.superadmin-shell .lang-switcher__btn:hover {
+  background: #f4f5fa !important;
+  border-color: #c5c9d6 !important;
+}
+
+.superadmin-shell .app-sidebar * {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+.superadmin-shell .app-sidebar__footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+.superadmin-shell .app-sidebar__switch-link {
+  color: #c7c7c7 !important;
+}
+.superadmin-shell .app-sidebar__switch-link:hover {
+  color: white !important;
+}
+
+/* ——— dashboard-report-card ——— */
+.dashboard-report-card {
+  position: relative;
+  border-radius: 5px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border: 1px solid #efefef;
+  box-shadow: none;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.dashboard-report-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+}
+
+.dashboard-report-card .card-content {
+  color: #fff;
+  flex-grow: 1;
+}
+
+.dashboard-report-card .card-content .card-title {
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.dashboard-report-card .card-content .card-count {
+  font-size: 28px;
+  margin: 8px 0 0;
+  display: block;
+  font-weight: 600;
+}
+
+.dashboard-report-card .card-content .card-desc {
+  display: block;
+  font-size: 13px;
+  margin-top: 4px;
+  opacity: 0.9;
+}
+
+.dashboard-report-card.purple  { background-color: #8892d6; border-color: #8892d6; }
+.dashboard-report-card.red     { background-color: #fc544b; border-color: #fc544b; }
+.dashboard-report-card.success { background-color: #78c350; border-color: #78c350; }
+.dashboard-report-card.info    { background-color: #45bbe0; border-color: #45bbe0; }
+.dashboard-report-card.orange  { background-color: #f0a030; border-color: #f0a030; }
+.dashboard-report-card.violet  { background-color: #8B5CF6; border-color: #8B5CF6; }
+
+.dashboard-report-card .card-icon-wrap {
+  flex-shrink: 0;
+  opacity: 0.85;
+  margin-left: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ——— KPI grid responsive (max 3 col en superadmin) ——— */
+.superadmin-shell .kpi-grid {
+  grid-template-columns: 1fr !important;
+  gap: 0.75rem !important;
+}
+@media (min-width: 480px) {
+  .superadmin-shell .kpi-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 1rem !important;
+  }
+}
+@media (min-width: 992px) {
+  .superadmin-shell .kpi-grid {
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 1.25rem !important;
+  }
+}
+
+/* ——— Glass cards → style ti-card dans superadmin ——— */
+.superadmin-shell .glass-card {
+  background: #ffffff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(0, 0, 0, .125) !important;
+  box-shadow: none !important;
+  border-radius: 4px !important;
+}
+
+/* ——— Tableau (data-table → style ti-table) ——— */
+.superadmin-shell .data-table thead tr {
+  background: #fff;
+}
+
+.superadmin-shell .data-table thead th {
+  font-size: 13px;
+  font-weight: 700;
+  color: #2b2f4c;
+  border-top: 0;
+  border-bottom: 2px solid #dee2e6;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+  padding: 12px 16px;
+}
+
+.superadmin-shell .data-table td {
+  color: #2b2f4c;
+  border-top: 1px solid #dee2e6;
+  padding: 10px 16px;
+  font-size: 14px;
+}
+
+.superadmin-shell .data-table tbody tr:hover {
+  background: rgba(0, 0, 0, .025);
+}
+
+/* (kpi-grid responsive déjà défini ci-dessus) */
+
+/* ——— Dashboard page layout ——— */
+.superadmin-shell .dashboard-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* ——— Panneau droit — carte balance ——— */
+.sa-balance-card {
+  background: linear-gradient(135deg, #ff6b47 0%, #ff8c42 100%);
+  border-radius: 16px;
+  padding: 1.5rem;
+  color: white;
+}
+
+.sa-balance-card__amount {
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1;
+  margin-bottom: 0.25rem;
+}
+
+.sa-balance-card__label {
+  font-size: 0.8rem;
+  opacity: 0.8;
+  margin-bottom: 1.25rem;
+}
+
+.sa-balance-card__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+}
+
+.sa-balance-card__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.82rem;
+}
+
+.sa-balance-card__row-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  opacity: 0.9;
+}
+
+.sa-balance-card__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.6);
+}
+
+.sa-balance-card__row-value {
+  font-weight: 700;
+}
+
+.sa-balance-card__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.65rem;
+  background: rgba(255,255,255,0.2);
+  border: 2px solid rgba(255,255,255,0.5);
+  border-radius: 10px;
+  color: white;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.sa-balance-card__btn:hover {
+  background: rgba(255,255,255,0.3);
+}
+
+/* ——— Panneau droit — activité récente ——— */
+.sa-activity-card {
+  background: white;
+  border-radius: 16px;
+  padding: 1.25rem;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+}
+
+.sa-activity-card__title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin-bottom: 1rem;
+}
+
+.sa-activity-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #f3f4f6;
+  font-size: 0.8rem;
+}
+
+.sa-activity-item:last-child {
+  border-bottom: none;
+}
+
+.sa-activity-item__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.sa-activity-item__name {
+  flex: 1;
+  margin-inline-start: 0.5rem;
+  color: #374151;
+  font-weight: 500;
+}
+
+.sa-activity-item__value {
+  font-weight: 700;
+  color: #252D6B;
+}
+
+.sa-stats-card {
+  background: white;
+  border-radius: 16px;
+  padding: 1.25rem;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+}
+
+.sa-stats-card__title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sa-stats-badge {
+  font-size: 0.7rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 20px;
+  background: #d1fae5;
+  color: #065f46;
+  font-weight: 600;
+}
+
+.sa-stats-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.sa-stats-bar__row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.sa-stats-bar__meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: #6b7280;
+}
+
+.sa-stats-bar__track {
+  height: 6px;
+  background: #f3f4f6;
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.sa-stats-bar__fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.6s ease;
+}
+
+.bulletin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.87rem;
+  white-space: nowrap;
+}
+
+.bulletin-table th {
+  background: rgba(70,95,255,0.07);
+  padding: 0.6rem 0.85rem;
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  border-bottom: 2px solid var(--border-color, rgba(0,0,0,0.1));
+}
+
+.bulletin-table__th-subject { text-align: left !important; }
+
+.bulletin-table td {
+  padding: 0.55rem 0.85rem;
+  border-bottom: 1px solid var(--border-color, rgba(0,0,0,0.06));
+  vertical-align: middle;
+}
+
+.bulletin-table tr:last-child td { border-bottom: none; }
+
+.bulletin-table tr:hover td { background: rgba(70,95,255,0.03); }
+
+.bulletin-table__subject {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.bulletin-table__score {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.bulletin-table__avg {
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-theme='dark'] .bulletin-table th {
+  background: rgba(70,95,255,0.12);
+}
+
+[data-theme='dark'] .bulletin-header {
+  background: rgba(70,95,255,0.07);
+  border-color: rgba(70,95,255,0.22);
+}
+
+.bulletin-footer {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  background: rgba(0,0,0,0.03);
+  border-radius: var(--radius-xl, 12px);
+  border: 1px solid var(--border-color, rgba(0,0,0,0.08));
+}
+
+[data-theme='dark'] .bulletin-footer {
+  background: rgba(255,255,255,0.04);
+}
+
+.bulletin-footer__row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.bulletin-footer__row span:first-child {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 500;
+}
+
+.bulletin-footer__row strong {
+  font-size: 1.05rem;
+}
+
+@media (max-width: 640px) {
+  .bulletin-header { grid-template-columns: 1fr; }
+  .bulletin-footer { grid-template-columns: 1fr 1fr; }
+}
+.detail-list__row dd { margin: 0; color: var(--text-primary); }
+
+/* ================================================================
+   Top Institutions Card (dashboard)
+   ================================================================ */
+.ti-card {
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, .125);
+  border-radius: 4px;
+}
+
+.ti-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background-color: #f8f9fa;
+  border-bottom: 1px solid rgba(0, 0, 0, .125);
+  border-radius: 4px 4px 0 0;
+}
+
+.ti-card__title {
+  font-size: 15px;
+  font-weight: 500;
+  color: #2b2f4c;
+  margin: 0;
+}
+
+.ti-card__desc {
+  font-size: 13px;
+  color: #6c757d;
+  margin: 2px 0 0;
+}
+
+.ti-card__see-all {
+  font-size: 13px;
+  color: #2b2f4c;
+  text-decoration: none;
+  font-weight: 500;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+.ti-card__see-all:hover { opacity: 1; }
+
+.ti-card__body { padding: 0; }
+
+.ti-table-wrap { overflow-x: auto; }
+
+.ti-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 0;
+  font-size: 14px;
+}
+
+.ti-table thead th {
+  font-size: 13px;
+  font-weight: 700;
+  color: #2b2f4c;
+  padding: 12px 16px;
+  border-top: 0;
+  border-bottom: 2px solid #dee2e6;
+  background: #fff;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.ti-table td {
+  font-size: 14px;
+  font-weight: 400;
+  color: #2b2f4c;
+  padding: 10px 16px;
+  border-top: 1px solid #dee2e6;
+  vertical-align: middle;
+}
+
+.ti-table tbody tr:hover { background-color: rgba(0, 0, 0, .025); }
+
+.ti-td--muted { color: #6c757d; }
+
+.ti-empty {
+  text-align: center;
+  color: #6c757d;
+  padding: 24px !important;
+}
+
+/* Badges */
+.ti-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 3px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.ti-badge--active   { background-color: #28a745; color: #fff; }
+.ti-badge--inactive { background-color: #dc3545; color: #fff; }
+.ti-badge--school   { background-color: #e3f2fd; color: #1565c0; }
+.ti-badge--univ     { background-color: #f3e5f5; color: #6a1b9a; }
+
+/* Institution name cell avec sous-titre code */
+.inst-name-cell__info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.inst-name-cell__code {
+  font-size: 11px;
+  color: #6c757d;
+  font-family: 'Roboto Mono', monospace;
+}
+
+/* Code tag */
+.ti-code {
+  background: #f4f5f7;
+  border: 1px solid #dee2e6;
+  border-radius: 3px;
+  padding: 2px 7px;
+  font-size: 12px;
+  font-family: 'Roboto Mono', monospace;
+  color: #2b2f4c;
+}
+
+/* RTL */
+[dir="rtl"] .ti-card__header { flex-direction: row-reverse; }
+[dir="rtl"] .ti-table thead th,
+[dir="rtl"] .ti-table td { text-align: right; }
+
+/* ================================================================
+   Wizard / Créer institution — style ti-card
+   ================================================================ */
+
+/* Carte principale */
+.superadmin-shell .glass-card.wizard-panel {
+  border: 1px solid rgba(0, 0, 0, .125) !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+/* En-tête de chaque étape (h2) → style ti-card__header */
+.superadmin-shell .wizard-panel h2 {
+  background: #f8f9fa;
+  border-bottom: 1px solid rgba(0, 0, 0, .125);
+  border-radius: 4px 4px 0 0;
+  padding: 12px 20px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: #2b2f4c;
+}
+
+/* Contenu — espacement interne */
+.superadmin-shell .wizard-panel .form-grid       { padding: 20px 20px 0; }
+.superadmin-shell .wizard-panel .logo-upload-field { padding: 4px 20px 0; }
+.superadmin-shell .wizard-panel .recap-list      { padding: 20px; }
+.superadmin-shell .wizard-panel .error-list      { margin: 16px 20px 0; }
+
+/* Boutons actions — barre du bas */
+.superadmin-shell .wizard-panel .wizard-actions {
+  padding: 14px 20px;
+  margin-top: 16px;
+  border-top: 1px solid rgba(0, 0, 0, .125);
+  justify-content: flex-end;
+}
+
+/* ——— Champs de formulaire ——— */
+.superadmin-shell .field span {
+  font-size: 13px;
+  font-weight: 600;
+  color: #2b2f4c;
+}
+
+.superadmin-shell .field input,
+.superadmin-shell .field select,
+.superadmin-shell .field textarea {
+  border: 1px solid #dee2e6;
+  border-radius: 3px;
+  background: #fff;
+  color: #2b2f4c;
+  font-size: 14px;
+}
+
+.superadmin-shell .field input:focus,
+.superadmin-shell .field select:focus,
+.superadmin-shell .field textarea:focus {
+  border-color: #2b2f4c;
+  box-shadow: 0 0 0 2px rgba(43, 47, 76, 0.1);
+  outline: none;
+}
+
+/* ——— Zone upload logo ——— */
+.superadmin-shell .logo-upload-zone {
+  border: 2px dashed #dee2e6;
+  border-radius: 4px;
+}
+.superadmin-shell .logo-upload-zone:hover {
+  border-color: #2b2f4c;
+  background: rgba(43, 47, 76, 0.03);
+}
+
+/* ——— Mode tabs (Cycles / Niveaux) ——— */
+.superadmin-shell .mode-tab {
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid #dee2e6;
+  color: #2b2f4c;
+  border-radius: 3px;
+  background: #fff;
+}
+.superadmin-shell .mode-tab:hover {
+  background: #f8f9fa;
+  border-color: #2b2f4c;
+  color: #2b2f4c;
+}
+.superadmin-shell .mode-tab--active {
+  background: #2b2f4c;
+  border-color: #2b2f4c;
+  color: #fff;
+}
+
+/* ——— h2 dans glass-card.form-section → header style ——— */
+/* padding glass-card = 1.25rem 1.5rem = 20px 24px → marge négative */
+.superadmin-shell .glass-card.form-section > h2 {
+  background: #f8f9fa;
+  border-bottom: 1px solid rgba(0, 0, 0, .125);
+  border-radius: 4px 4px 0 0;
+  margin: -20px -24px 20px;
+  padding: 12px 20px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #2b2f4c;
+}
+
+/* ——— Dept block header ——— */
+.superadmin-shell .glass-card.dept-block > .dept-block__head {
+  background: #f8f9fa;
+  border-bottom: 1px solid rgba(0, 0, 0, .125);
+  border-radius: 4px 4px 0 0;
+  margin: -20px -24px 16px;
+  padding: 10px 20px;
+}
+.superadmin-shell .glass-card.dept-block .dept-block__head h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #2b2f4c;
+  margin: 0;
+}
+
+/* ——— Dash panel table → ti-card style ——— */
+.superadmin-shell .dash-panel--table {
+  padding: 0 !important;
+}
+.superadmin-shell .dash-panel--table .table-wrap {
+  overflow-x: auto;
+}
+.superadmin-shell .dash-panel--table .table-footer-info {
+  padding: 10px 16px;
+  border-top: 1px solid rgba(0, 0, 0, .125);
+  font-size: 13px;
+  color: #6c757d;
+}
+
+/* ——— Filter panel (AcademiquePage) ——— */
+.superadmin-shell .filter-panel .filter-bar {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+/* ——— Badges dans superadmin ——— */
+.superadmin-shell .badge--ok  { background: #28a745 !important; color: #fff !important; }
+.superadmin-shell .badge--off { background: #6c757d !important; color: #fff !important; }
+.superadmin-shell .badge--school {
+  background: #e3f2fd !important;
+  color: #1565c0 !important;
+  border: none !important;
+}
+.superadmin-shell .badge--univ {
+  background: #f3e5f5 !important;
+  color: #6a1b9a !important;
+  border: none !important;
+}
+.superadmin-shell .badge {
+  display: inline-block;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 3px;
+  line-height: 1.5;
+}
+
+/* ——— Boutons principaux ——— */
+.superadmin-shell .btn--primary {
+  background: #2b2f4c;
+  color: #fff;
+}
+.superadmin-shell .btn--primary:hover:not(:disabled) {
+  background: #1e223a;
+}
+.superadmin-shell .btn--ghost {
+  border: 1px solid #dee2e6;
+  color: #2b2f4c;
+  background: #fff;
+}
+.superadmin-shell .btn--ghost:hover:not(:disabled) {
+  background: #f8f9fa;
+  color: #2b2f4c;
+}
+
+/* ——— Step indicator ——— */
+.superadmin-shell .step-indicator__item.is-active {
+  background: rgba(43, 47, 76, 0.07);
+}
+.superadmin-shell .step-indicator__item.is-active .step-indicator__num {
+  background: #2b2f4c;
+  color: #fff;
+  border-color: #2b2f4c;
+}
+.superadmin-shell .step-indicator__item.is-clickable:hover {
+  background: rgba(43, 47, 76, 0.04);
+}
+
+/* ——— Page header — espacement réduit ——— */
+.superadmin-shell .page-header {
+  margin-bottom: 1rem;
+}
+
+.superadmin-shell .page-header h1 {
+  font-size: 1.5rem;
+  color: #2b2f4c;
+}
+
+.superadmin-shell .page-header__sub {
+  font-size: 0.9rem;
+  color: #6c757d;
+  margin-top: 2px;
+}
+
+/* ——— Filter bar — style cohérent avec ti-card ——— */
+.superadmin-shell .filter-bar {
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, .125);
+  border-radius: 4px;
+  padding: 12px 16px;
+  gap: 10px;
+  box-shadow: none;
+  margin-bottom: 1rem;
+}
+
+.superadmin-shell .filter-bar__type-group {
+  border: 1px solid #dee2e6;
+  border-radius: 3px;
+}
+
+.superadmin-shell .filter-bar__type-btn {
+  font-size: 13px;
+  font-weight: 500;
+  color: #2b2f4c;
+  padding: 6px 16px;
+}
+
+.superadmin-shell .filter-bar__type-btn + .filter-bar__type-btn {
+  border-inline-start: 1px solid #dee2e6;
+}
+
+.superadmin-shell .filter-bar__type-btn:hover {
+  background: #f8f9fa;
+  color: #2b2f4c;
+}
+
+.superadmin-shell .filter-bar__type-btn--active {
+  background: #2b2f4c;
+  color: #fff;
+}
+
+.superadmin-shell .filter-bar__search input {
+  border: 1px solid #dee2e6;
+  border-radius: 3px;
+  background: #fff;
+  color: #2b2f4c;
+  font-size: 13px;
+  padding: 6px 10px;
+  padding-inline: 2.1rem 10px;
+}
+
+.superadmin-shell .filter-bar__search input:focus {
+  border-color: #2b2f4c;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(43,47,76,0.1);
+}
+
+.superadmin-shell .filter-bar__search-icon {
+  color: #6c757d;
+}
+
+.superadmin-shell .filter-bar__reset {
+  font-size: 13px;
+  color: #6c757d;
+  border: 1px solid #dee2e6;
+  border-radius: 3px;
+  padding: 6px 14px;
+  background: #fff;
+  cursor: pointer;
+  transition: background 0.15s;
+  white-space: nowrap;
+}
+
+.superadmin-shell .filter-bar__reset:hover {
+  background: #f8f9fa;
+  color: #2b2f4c;
+}
+
+@media (max-width: 640px) {
+  .superadmin-shell .filter-bar { flex-direction: column; align-items: stretch; }
+  .superadmin-shell .filter-bar__type-group { justify-content: center; }
+  .superadmin-shell .filter-bar__reset { text-align: center; }
+}
+
+/* ================================================================
+   Documents page — style ti-card
+   ================================================================ */
+.superadmin-shell .doc3-card {
+  border: 1px solid rgba(0, 0, 0, .125) !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  background: #fff !important;
+  padding: 0 !important;
+}
+
+.superadmin-shell .doc3-card:hover {
+  box-shadow: 0 2px 8px rgba(0,0,0,0.07) !important;
+}
+
+.superadmin-shell .doc3-card__top {
+  background: #f8f9fa;
+  border-bottom: 1px solid rgba(0, 0, 0, .125);
+  border-radius: 4px 4px 0 0;
+  padding: 12px 20px;
+  gap: 14px;
+}
+
+.superadmin-shell .doc3-card__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #2b2f4c;
+}
+
+.superadmin-shell .doc3-card__subtitle {
+  font-size: 12px;
+  color: #6c757d;
+}
+
+.superadmin-shell .doc3-card__icon-wrap {
+  background: #fff;
+  border: 1px solid #dee2e6;
+  border-radius: 3px;
+  width: 42px;
+  height: 42px;
+}
+
+.superadmin-shell .doc3-card__desc {
+  padding: 12px 20px;
+  font-size: 13px;
+  color: #6c757d;
+  margin: 0;
+  border-top: none;
+}
+
+/* ================================================================
+   Profil — style ti-card
+   ================================================================ */
+
+/* En-tête de la carte info personnelle */
+.superadmin-shell .glass-card.profile-info-card .profile-info-title {
+  background: #f8f9fa;
+  border-bottom: 1px solid rgba(0, 0, 0, .125);
+  border-radius: 4px 4px 0 0;
+  margin: -20px -24px 20px;
+  padding: 12px 20px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #2b2f4c;
+}
+
+/* Carte avatar — centrer proprement */
+.superadmin-shell .glass-card.profile-avatar-card {
+  text-align: center;
+}
+
+/* Lignes DL */
+.superadmin-shell .profile-dl__row {
+  border-bottom: 1px solid #dee2e6;
+  padding: 10px 0;
+}
+
+.superadmin-shell .profile-dl__row dt {
+  font-size: 13px;
+  font-weight: 600;
+  color: #6c757d;
+}
+
+.superadmin-shell .profile-dl__row dd {
+  font-size: 14px;
+  color: #2b2f4c;
+}
+
+/* Séparateur */
+.superadmin-shell .profile-info-card hr {
+  border-color: #dee2e6;
+}
+
+/* Bouton changer mot de passe */
+.superadmin-shell .profile-info-card > .btn--ghost {
+  font-size: 13px;
+}
+
+/* ——— Responsive mobile — tableau institutions ——— */
+@media (max-width: 767px) {
+  .ti-card__header { flex-wrap: wrap; gap: 8px; padding: 10px 14px; }
+  .ti-card__title  { font-size: 14px; }
+
+  .ti-table thead th,
+  .ti-table td { padding: 8px 10px; font-size: 13px; }
+
+  /* Cacher colonnes secondaires — dashboard */
+  .ti-table .ti-col-code,
+  .ti-table .ti-col-students { display: none; }
+
+  /* Cacher colonnes secondaires — liste institutions */
+  .ti-table .ti-col-phone,
+  .ti-table .ti-col-director { display: none; }
+
+  /* Nom institution — évite le débordement */
+  .inst-name-cell { gap: 8px; }
+  .inst-name-cell__text { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+@media (max-width: 479px) {
+  /* Sur très petit écran, cacher aussi TYPE */
+  .ti-table .ti-col-type { display: none; }
+  .inst-name-cell__text { max-width: 90px; }
+
+  /* KPI card — réduire padding et taille icône */
+  .dashboard-report-card { padding: 14px; }
+  .dashboard-report-card .card-content .card-count { font-size: 22px; }
+  .dashboard-report-card .card-content .card-title { font-size: 12px; }
+  .dashboard-report-card .card-icon-wrap img { width: 38px !important; height: 38px !important; }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   PORTAILS RÔLES — même design que superadmin
+   (manager, teacher, secretary, supervisor, parent)
+═══════════════════════════════════════════════════════════ */
+
+.app-shell--manager,
+.app-shell--teacher,
+.app-shell--secretary,
+.app-shell--supervisor,
+.app-shell--parent {
+  --sidebar-wide: 230px;
+  --header-height: 70px;
+}
+
+/* ——— Header fixe pleine largeur ——— */
+.app-shell--manager .app-header,
+.app-shell--teacher .app-header,
+.app-shell--secretary .app-header,
+.app-shell--supervisor .app-header,
+.app-shell--parent .app-header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  width: 100%;
+  height: var(--header-height);
+  z-index: 300;
+  background: #ffffff !important;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.07) !important;
+  border-bottom: none !important;
+}
+
+.app-shell--manager .app-header__inner,
+.app-shell--teacher .app-header__inner,
+.app-shell--secretary .app-header__inner,
+.app-shell--supervisor .app-header__inner,
+.app-shell--parent .app-header__inner {
+  flex-direction: row !important;
+  align-items: center !important;
+  height: 100%;
+  padding: 0 1rem !important;
+  gap: 0 !important;
+}
+
+.app-shell--manager .app-header__row--primary,
+.app-shell--teacher .app-header__row--primary,
+.app-shell--secretary .app-header__row--primary,
+.app-shell--supervisor .app-header__row--primary,
+.app-shell--parent .app-header__row--primary {
+  flex: 1 !important; width: auto !important;
+  padding: 0 !important; gap: 0.75rem !important;
+  border-bottom: none !important;
+  justify-content: flex-start !important;
+}
+
+.app-shell--manager .app-header__row--actions,
+.app-shell--teacher .app-header__row--actions,
+.app-shell--secretary .app-header__row--actions,
+.app-shell--supervisor .app-header__row--actions,
+.app-shell--parent .app-header__row--actions {
+  width: auto !important; padding: 0 !important;
+  gap: 0.5rem !important; border-top: none !important;
+  justify-content: flex-end !important;
+}
+
+/* Logo visible */
+.app-shell--manager .app-header__mobile-logo,
+.app-shell--teacher .app-header__mobile-logo,
+.app-shell--secretary .app-header__mobile-logo,
+.app-shell--supervisor .app-header__mobile-logo,
+.app-shell--parent .app-header__mobile-logo {
+  display: flex !important;
+  align-items: center !important;
+}
+.app-shell--manager .app-header__mobile-logo img,
+.app-shell--teacher .app-header__mobile-logo img,
+.app-shell--secretary .app-header__mobile-logo img,
+.app-shell--supervisor .app-header__mobile-logo img,
+.app-shell--parent .app-header__mobile-logo img { height: 44px; }
+
+/* Toggle — masqué mobile */
+.app-shell--manager .app-header__toggle,
+.app-shell--teacher .app-header__toggle,
+.app-shell--secretary .app-header__toggle,
+.app-shell--supervisor .app-header__toggle,
+.app-shell--parent .app-header__toggle { display: none !important; }
+
+@media (min-width: 1024px) {
+  .app-shell--manager .app-header__toggle,
+  .app-shell--teacher .app-header__toggle,
+  .app-shell--secretary .app-header__toggle,
+  .app-shell--supervisor .app-header__toggle,
+  .app-shell--parent .app-header__toggle {
+    display: flex !important; align-items: center; justify-content: center;
+    width: auto !important; height: auto !important;
+    background: none !important; border: none !important;
+    outline: none !important; box-shadow: none !important;
+    cursor: pointer; font-size: 17px;
+    color: #2b2f4c !important;
+    padding: 6px 10px !important; border-radius: 0 !important;
+    flex-shrink: 0;
+  }
+  .app-shell--manager .app-header__toggle:hover,
+  .app-shell--teacher .app-header__toggle:hover,
+  .app-shell--secretary .app-header__toggle:hover,
+  .app-shell--supervisor .app-header__toggle:hover,
+  .app-shell--parent .app-header__toggle:hover {
+    color: #f55d2c !important; background: none !important;
+  }
+}
+
+/* Chevron user */
+.app-shell--manager .app-header__user-chevron,
+.app-shell--teacher .app-header__user-chevron,
+.app-shell--secretary .app-header__user-chevron,
+.app-shell--supervisor .app-header__user-chevron,
+.app-shell--parent .app-header__user-chevron { display: block !important; }
+
+/* Language switcher */
+.app-shell--manager .lang-switcher__btn,
+.app-shell--teacher .lang-switcher__btn,
+.app-shell--secretary .lang-switcher__btn,
+.app-shell--supervisor .lang-switcher__btn,
+.app-shell--parent .lang-switcher__btn {
+  width: auto !important; height: auto !important;
+  border: 1px solid #dee2e6 !important; border-radius: 6px !important;
+  background: #fff !important; padding: 5px 10px !important;
+  gap: 6px !important; color: #2b2f4c !important;
+  font-size: 13px !important; font-weight: 600 !important;
+}
+.app-shell--manager .lang-switcher__btn:hover,
+.app-shell--teacher .lang-switcher__btn:hover,
+.app-shell--secretary .lang-switcher__btn:hover,
+.app-shell--supervisor .lang-switcher__btn:hover,
+.app-shell--parent .lang-switcher__btn:hover {
+  background: #f4f5fa !important; border-color: #c5c9d6 !important;
+}
+
+/* ——— Sidebar — démarre sous le header ——— */
+.app-shell--manager .app-sidebar,
+.app-shell--teacher .app-sidebar,
+.app-shell--secretary .app-sidebar,
+.app-shell--supervisor .app-sidebar,
+.app-shell--parent .app-sidebar {
+  top: var(--header-height) !important;
+  height: calc(100vh - var(--header-height)) !important;
+  background: #2b2f4c !important;
+  border-right: none !important;
+}
+
+/* app-main — padding-top pour compenser le header fixe */
+.app-shell--manager .app-main,
+.app-shell--teacher .app-main,
+.app-shell--secretary .app-main,
+.app-shell--supervisor .app-main,
+.app-shell--parent .app-main { padding-top: var(--header-height); }
+
+/* Fond contenu */
+.app-shell--manager .page-content,
+.app-shell--teacher .page-content,
+.app-shell--secretary .page-content,
+.app-shell--supervisor .page-content,
+.app-shell--parent .page-content { background: #F4F5FA; }
+
+/* Scrollbar sidebar */
+.app-shell--manager .app-sidebar__scroll::-webkit-scrollbar,
+.app-shell--teacher .app-sidebar__scroll::-webkit-scrollbar,
+.app-shell--secretary .app-sidebar__scroll::-webkit-scrollbar,
+.app-shell--supervisor .app-sidebar__scroll::-webkit-scrollbar,
+.app-shell--parent .app-sidebar__scroll::-webkit-scrollbar { width: 8px; }
+.app-shell--manager .app-sidebar__scroll::-webkit-scrollbar-thumb,
+.app-shell--teacher .app-sidebar__scroll::-webkit-scrollbar-thumb,
+.app-shell--secretary .app-sidebar__scroll::-webkit-scrollbar-thumb,
+.app-shell--supervisor .app-sidebar__scroll::-webkit-scrollbar-thumb,
+.app-shell--parent .app-sidebar__scroll::-webkit-scrollbar-thumb {
+  border-radius: 7px;
+  background-color: rgba(245,93,44,0.8);
+}
+
+/* Sidebar brand (logo) caché */
+.app-shell--manager .app-sidebar__brand,
+.app-shell--teacher .app-sidebar__brand,
+.app-shell--secretary .app-sidebar__brand,
+.app-shell--supervisor .app-sidebar__brand,
+.app-shell--parent .app-sidebar__brand { display: none !important; }
+
+/* Heading NAVIGATION */
+.app-shell--manager .app-sidebar__heading,
+.app-shell--teacher .app-sidebar__heading,
+.app-shell--secretary .app-sidebar__heading,
+.app-shell--supervisor .app-sidebar__heading,
+.app-shell--parent .app-sidebar__heading {
+  font-size: 0.65rem !important; font-weight: 700 !important;
+  letter-spacing: 0.08em !important; text-transform: uppercase !important;
+  color: rgba(255,255,255,0.4) !important;
+  padding: 1rem 1rem 0.35rem !important; margin: 0 !important;
+}
+
+/* Menu items */
+.app-shell--manager .app-sidebar .menu-item,
+.app-shell--teacher .app-sidebar .menu-item,
+.app-shell--secretary .app-sidebar .menu-item,
+.app-shell--supervisor .app-sidebar .menu-item,
+.app-shell--parent .app-sidebar .menu-item {
+  display: flex !important; align-items: center !important;
+  padding: 0.70rem 1rem !important; font-size: 14px !important;
+  font-weight: 400 !important; color: #c7c7c7 !important;
+  background: transparent !important; border-radius: 0 !important;
+  border: none !important; width: 100% !important;
+  text-align: left !important; text-decoration: none !important;
+  cursor: pointer !important; transition: color .15s !important; gap: 0 !important;
+}
+.app-shell--manager .app-sidebar .menu-item:hover,
+.app-shell--teacher .app-sidebar .menu-item:hover,
+.app-shell--secretary .app-sidebar .menu-item:hover,
+.app-shell--supervisor .app-sidebar .menu-item:hover,
+.app-shell--parent .app-sidebar .menu-item:hover,
+.app-shell--manager .menu-item--inactive:hover,
+.app-shell--teacher .menu-item--inactive:hover,
+.app-shell--secretary .menu-item--inactive:hover,
+.app-shell--supervisor .menu-item--inactive:hover,
+.app-shell--parent .menu-item--inactive:hover {
+  color: #fff !important; background: transparent !important;
+}
+.app-shell--manager .menu-item--active,
+.app-shell--teacher .menu-item--active,
+.app-shell--secretary .menu-item--active,
+.app-shell--supervisor .menu-item--active,
+.app-shell--parent .menu-item--active {
+  color: #fff !important; background: transparent !important;
+}
+
+/* Icônes menu */
+.app-shell--manager .menu-item__icon,
+.app-shell--manager .menu-item__icon--inactive,
+.app-shell--teacher .menu-item__icon,
+.app-shell--teacher .menu-item__icon--inactive,
+.app-shell--secretary .menu-item__icon,
+.app-shell--secretary .menu-item__icon--inactive,
+.app-shell--supervisor .menu-item__icon,
+.app-shell--supervisor .menu-item__icon--inactive,
+.app-shell--parent .menu-item__icon,
+.app-shell--parent .menu-item__icon--inactive {
+  color: #c7c7c7 !important; margin-right: 15px !important;
+  width: 18px !important; flex-shrink: 0 !important;
+  display: flex !important; align-items: center !important;
+  justify-content: center !important; transition: color .15s !important;
+}
+.app-shell--manager .menu-item__icon--active,
+.app-shell--teacher .menu-item__icon--active,
+.app-shell--secretary .menu-item__icon--active,
+.app-shell--supervisor .menu-item__icon--active,
+.app-shell--parent .menu-item__icon--active { color: #fff !important; }
+.app-shell--manager .menu-item--inactive:hover .menu-item__icon,
+.app-shell--teacher .menu-item--inactive:hover .menu-item__icon,
+.app-shell--secretary .menu-item--inactive:hover .menu-item__icon,
+.app-shell--supervisor .menu-item--inactive:hover .menu-item__icon,
+.app-shell--parent .menu-item--inactive:hover .menu-item__icon { color: #fff !important; }
+
+/* Chevron */
+.app-shell--manager .menu-item__chevron,
+.app-shell--teacher .menu-item__chevron,
+.app-shell--secretary .menu-item__chevron,
+.app-shell--supervisor .menu-item__chevron,
+.app-shell--parent .menu-item__chevron {
+  display: inline-block !important; margin-left: auto !important;
+  color: #c7c7c7 !important; flex-shrink: 0 !important;
+  transition: transform 0.15s ease !important;
+}
+.app-shell--manager .menu-item__chevron--open,
+.app-shell--teacher .menu-item__chevron--open,
+.app-shell--secretary .menu-item__chevron--open,
+.app-shell--supervisor .menu-item__chevron--open,
+.app-shell--parent .menu-item__chevron--open { transform: rotate(180deg) !important; }
+
+/* Sous-menus */
+.app-shell--manager .menu-submenu,
+.app-shell--teacher .menu-submenu,
+.app-shell--secretary .menu-submenu,
+.app-shell--supervisor .menu-submenu,
+.app-shell--parent .menu-submenu { overflow: hidden !important; background: transparent !important; }
+.app-shell--manager .menu-submenu__list,
+.app-shell--teacher .menu-submenu__list,
+.app-shell--secretary .menu-submenu__list,
+.app-shell--supervisor .menu-submenu__list,
+.app-shell--parent .menu-submenu__list {
+  list-style: none !important; margin: 0 0 0 1.5rem !important;
+  padding: 0 !important; display: flex !important; flex-direction: column !important;
+}
+.app-shell--manager .menu-dropdown-item,
+.app-shell--teacher .menu-dropdown-item,
+.app-shell--secretary .menu-dropdown-item,
+.app-shell--supervisor .menu-dropdown-item,
+.app-shell--parent .menu-dropdown-item {
+  display: flex !important; align-items: center !important;
+  padding: 0.40rem 1rem !important; font-size: 14px !important;
+  color: #c7c7c7 !important; text-decoration: none !important;
+  background: transparent !important; transition: color .15s !important;
+}
+.app-shell--manager .menu-dropdown-item:hover,
+.app-shell--teacher .menu-dropdown-item:hover,
+.app-shell--secretary .menu-dropdown-item:hover,
+.app-shell--supervisor .menu-dropdown-item:hover,
+.app-shell--parent .menu-dropdown-item:hover { color: #fff !important; }
+.app-shell--manager .menu-dropdown-item--active,
+.app-shell--teacher .menu-dropdown-item--active,
+.app-shell--secretary .menu-dropdown-item--active,
+.app-shell--supervisor .menu-dropdown-item--active,
+.app-shell--parent .menu-dropdown-item--active { color: #fff !important; }
+
+/* Points natifs cachés */
+.app-shell--manager .menu-item__dot,
+.app-shell--teacher .menu-item__dot,
+.app-shell--secretary .menu-item__dot,
+.app-shell--supervisor .menu-item__dot,
+.app-shell--parent .menu-item__dot { display: none !important; }
+
+/* Sidebar footer */
+.app-shell--manager .app-sidebar *,
+.app-shell--teacher .app-sidebar *,
+.app-shell--secretary .app-sidebar *,
+.app-shell--supervisor .app-sidebar *,
+.app-shell--parent .app-sidebar * { border-color: rgba(255,255,255,0.08) !important; }
+.app-shell--manager .app-sidebar__switch-link,
+.app-shell--teacher .app-sidebar__switch-link,
+.app-shell--secretary .app-sidebar__switch-link,
+.app-shell--supervisor .app-sidebar__switch-link,
+.app-shell--parent .app-sidebar__switch-link { color: #c7c7c7 !important; }
+.app-shell--manager .app-sidebar__switch-link:hover,
+.app-shell--teacher .app-sidebar__switch-link:hover,
+.app-shell--secretary .app-sidebar__switch-link:hover,
+.app-shell--supervisor .app-sidebar__switch-link:hover,
+.app-shell--parent .app-sidebar__switch-link:hover { color: #fff !important; }
+
+/* ——— glass-card → ti-card style ——— */
+.app-shell--manager .glass-card,
+.app-shell--teacher .glass-card,
+.app-shell--secretary .glass-card,
+.app-shell--supervisor .glass-card,
+.app-shell--parent .glass-card {
+  background: #ffffff !important; backdrop-filter: none !important;
+  border: 1px solid rgba(0,0,0,.125) !important;
+  box-shadow: none !important; border-radius: 4px !important;
+}
+
+/* ——— h2 dans form-section ——— */
+.app-shell--manager .glass-card.form-section > h2,
+.app-shell--teacher .glass-card.form-section > h2,
+.app-shell--secretary .glass-card.form-section > h2,
+.app-shell--supervisor .glass-card.form-section > h2,
+.app-shell--parent .glass-card.form-section > h2 {
+  background: #f8f9fa; border-bottom: 1px solid rgba(0,0,0,.125);
+  border-radius: 4px 4px 0 0; margin: -20px -24px 20px;
+  padding: 12px 20px; font-size: 15px; font-weight: 500; color: #2b2f4c;
+}
+
+/* ——— data-table → ti-table ——— */
+.app-shell--manager .data-table thead tr,
+.app-shell--teacher .data-table thead tr,
+.app-shell--secretary .data-table thead tr,
+.app-shell--supervisor .data-table thead tr,
+.app-shell--parent .data-table thead tr { background: #fff; }
+.app-shell--manager .data-table thead th,
+.app-shell--teacher .data-table thead th,
+.app-shell--secretary .data-table thead th,
+.app-shell--supervisor .data-table thead th,
+.app-shell--parent .data-table thead th {
+  font-size: 13px; font-weight: 700; color: #2b2f4c;
+  border-top: 0; border-bottom: 2px solid #dee2e6;
+  text-transform: uppercase; letter-spacing: 0.4px; padding: 12px 16px;
+}
+.app-shell--manager .data-table td,
+.app-shell--teacher .data-table td,
+.app-shell--secretary .data-table td,
+.app-shell--supervisor .data-table td,
+.app-shell--parent .data-table td {
+  color: #2b2f4c; border-top: 1px solid #dee2e6; padding: 10px 16px; font-size: 14px;
+}
+
+/* ——— Boutons ——— */
+.app-shell--manager .btn--primary,
+.app-shell--teacher .btn--primary,
+.app-shell--secretary .btn--primary,
+.app-shell--supervisor .btn--primary,
+.app-shell--parent .btn--primary { background: #2b2f4c; color: #fff; }
+.app-shell--manager .btn--primary:hover:not(:disabled),
+.app-shell--teacher .btn--primary:hover:not(:disabled),
+.app-shell--secretary .btn--primary:hover:not(:disabled),
+.app-shell--supervisor .btn--primary:hover:not(:disabled),
+.app-shell--parent .btn--primary:hover:not(:disabled) { background: #1e223a; }
+.app-shell--manager .btn--ghost,
+.app-shell--teacher .btn--ghost,
+.app-shell--secretary .btn--ghost,
+.app-shell--supervisor .btn--ghost,
+.app-shell--parent .btn--ghost {
+  border: 1px solid #dee2e6; color: #2b2f4c; background: #fff;
+}
+
+/* ——— KPI cards responsives ——— */
+.app-shell--manager .kpi-grid,
+.app-shell--teacher .kpi-grid,
+.app-shell--secretary .kpi-grid,
+.app-shell--supervisor .kpi-grid,
+.app-shell--parent .kpi-grid { grid-template-columns: 1fr !important; gap: 0.75rem !important; }
+@media (min-width: 480px) {
+  .app-shell--manager .kpi-grid,
+  .app-shell--teacher .kpi-grid,
+  .app-shell--secretary .kpi-grid,
+  .app-shell--supervisor .kpi-grid,
+  .app-shell--parent .kpi-grid { grid-template-columns: repeat(2, 1fr) !important; }
+}
+@media (min-width: 992px) {
+  .app-shell--manager .kpi-grid,
+  .app-shell--teacher .kpi-grid,
+  .app-shell--secretary .kpi-grid,
+  .app-shell--supervisor .kpi-grid,
+  .app-shell--parent .kpi-grid { grid-template-columns: repeat(3, 1fr) !important; }
+}
+
+/* Flèches directionnelles (← →) : inversées automatiquement en arabe (RTL) */
+.dir-flip {
+  display: inline-block;
+}
+
+[dir="rtl"] .dir-flip {
+  transform: scaleX(-1);
+}
+
+/* ══════════════════════════════════════
+   Sélecteur de langue — style « pill »
+   (drapeau + nom de la langue + chevron)
+   ══════════════════════════════════════ */
+.lang-pill { position: relative; }
+
+.lang-pill__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  height: 42px;
+  padding: 0 0.95rem 0 0.7rem;
+  padding-inline: 0.7rem 0.95rem;
+  border: 1px solid rgba(16, 24, 40, 0.06);
+  border-radius: 999px;
+  background: #fff;
+  color: #1d2130;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(16, 24, 40, 0.08);
+  transition: box-shadow 0.2s, transform 0.15s;
+  white-space: nowrap;
+}
+.lang-pill__btn:hover { box-shadow: 0 4px 16px rgba(16, 24, 40, 0.14); }
+.lang-pill__btn:focus-visible { outline: 2px solid #465fff; outline-offset: 2px; }
+
+.lang-pill__flag {
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+.lang-pill__flag--sm { width: 24px; height: 16px; }
+.lang-pill__flag--lg { width: 30px; height: 20px; }
+
+.lang-pill__chevron { color: #1d2130; transition: transform 0.2s; }
+.lang-pill--open .lang-pill__chevron { transform: rotate(180deg); }
+
+.lang-pill__menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  inset-inline-end: 0;
+  min-width: 190px;
+  margin: 0;
+  padding: 0.5rem;
+  list-style: none;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 14px 36px rgba(16, 24, 40, 0.16);
+  z-index: 80;
+  animation: langPillIn 0.14s ease-out;
+}
+@keyframes langPillIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.lang-pill__option {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  width: 100%;
+  padding: 0.65rem 0.8rem;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: #1d2130;
+  font-size: 16px;
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+}
+.lang-pill__option:hover { background: #f3f4f8; }
+.lang-pill__option--active { background: #eef1ff; color: #465fff; font-weight: 600; }
+
+/* Mode sombre */
+[data-theme='dark'] .lang-pill__btn,
+[data-theme='dark'] .lang-pill__menu { background: #1e2433; color: #e7e9f0; border-color: rgba(255, 255, 255, 0.08); }
+[data-theme='dark'] .lang-pill__chevron,
+[data-theme='dark'] .lang-pill__option { color: #e7e9f0; }
+[data-theme='dark'] .lang-pill__option:hover { background: rgba(255, 255, 255, 0.06); }
+[data-theme='dark'] .lang-pill__option--active { background: rgba(70, 95, 255, 0.18); color: #9aa8ff; }
+
+/* Petit écran : seulement drapeau + chevron */
+@media (max-width: 639px) {
+  .lang-pill__label { display: none; }
+  .lang-pill__btn { padding-inline: 0.6rem; height: 38px; }
 }

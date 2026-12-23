@@ -1,8 +1,10 @@
 import React from 'react';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function StepIndicator({ steps, current, onStepClick }) {
+  const { t } = useLanguage();
   return (
-    <nav className="step-indicator" aria-label="Étapes">
+    <nav className="step-indicator" aria-label={t('ui.comp.steps')}>
       {steps.map((step, i) => {
         const num = i + 1;
         const active = num === current;

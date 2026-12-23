@@ -1,5 +1,6 @@
 import React from 'react';
 import GlassCard from './GlassCard';
+import { useLanguage } from '../context/LanguageContext';
 
 export function WizardHeader({ title, subtitle, phase }) {
   return (
@@ -13,7 +14,10 @@ export function WizardHeader({ title, subtitle, phase }) {
   );
 }
 
-export function WizardActions({ onBack, onNext, nextLabel = 'Suivant', backLabel = 'Précédent', nextDisabled }) {
+export function WizardActions({ onBack, onNext, nextLabel, backLabel, nextDisabled }) {
+  const { t } = useLanguage();
+  nextLabel = nextLabel ?? t('common.next');
+  backLabel = backLabel ?? t('common.previous');
   return (
     <div className="wizard-actions">
       {onBack && (
