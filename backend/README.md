@@ -22,13 +22,13 @@ API REST qui alimente le site web et l'application mobile Medrasty.
 
 Medrasty centralise la vie d'un établissement — **école** (primaire, collège, lycée) ou **université** (départements, spécialités, licence, master) — dans une seule plateforme : inscriptions, classes, notes, bulletins, absences, messagerie et réclamations.
 
-Ce dépôt contient l'**API backend**. Les autres parties du projet :
+Ce dossier contient l'**API backend** du dépôt [medrasty-pfe](../README.md) :
 
-| Dépôt | Contenu |
+| Dossier | Contenu |
 |---|---|
-| **systeme-medrasty-backend** (ici) | API REST Django, base de données, déploiement Docker |
-| [systeme-medrasty-front-end](https://github.com/Babah20253/systeme-medrasty-front-end) | Site vitrine (Next.js) et tableaux de bord (React) |
-| systeme-medrasty-mobile | Application mobile parents (Flutter) |
+| **`backend/`** (ici) | API REST Django, base de données, déploiement Docker |
+| [`web/`](../web) | Site vitrine (Next.js) et tableaux de bord (React) |
+| [`mobile/`](../mobile) | Application mobile parents (Flutter) |
 
 ## Fonctionnalités
 
@@ -93,8 +93,8 @@ Le backend est **sans état** : Nginx répartit les requêtes entre plusieurs co
 Prérequis : [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 
 ```bash
-git clone https://github.com/Babah20253/systeme-medrasty-backend.git
-cd systeme-medrasty-backend
+git clone https://github.com/Babah20253/medrasty-pfe.git
+cd medrasty-pfe/backend
 cp .env.example .env        # puis changer DJANGO_SECRET_KEY et POSTGRES_PASSWORD
 docker compose up -d --build
 docker compose exec backend python manage.py createsuperuser
@@ -154,4 +154,4 @@ python manage.py test
 
 ## Auteur
 
-**Babah** — Projet de fin d'études (PFE).
+**Babah Med Yahya** — Projet de fin d'études (PFE).

@@ -24,20 +24,20 @@ Site vitrine et tableaux de bord pour les six rôles de l'établissement.
 
 Medrasty centralise la vie d'un établissement — **école** ou **université** — dans une seule plateforme : inscriptions, classes, notes, bulletins, absences, messagerie et réclamations.
 
-Ce dépôt contient la **partie web**, en deux applications :
+Ce dossier contient la **partie web** du dépôt [medrasty-pfe](../README.md), en deux applications :
 
 | Application | Technologie | Port | Rôle |
 |---|---|---|---|
 | `landing/` | Next.js 14 + TypeScript + Tailwind | 3000 | Site vitrine, connexion, mot de passe oublié (OTP par SMS) |
 | `front-my-app/` | React 19 | 3001 | Tableaux de bord de chaque rôle |
 
-Les autres parties du projet :
+Les parties du projet :
 
-| Dépôt | Contenu |
+| Dossier | Contenu |
 |---|---|
-| [systeme-medrasty-backend](https://github.com/Babah20253/systeme-medrasty-backend) | API REST Django, base de données, Docker |
-| **systeme-medrasty-front-end** (ici) | Site web |
-| [systeme-medrasty-mobile](https://github.com/Babah20253/systeme-medrasty-mobile) | Application mobile parents (Flutter) |
+| [`backend/`](../backend) | API REST Django, base de données, déploiement Docker |
+| **`web/`** (ici) | Site vitrine (Next.js) et tableaux de bord (React) |
+| [`mobile/`](../mobile) | Application mobile parents (Flutter) |
 
 ## Aperçu
 
@@ -76,13 +76,13 @@ Les autres parties du projet :
 
 ## Démarrage rapide
 
-L'API ([systeme-medrasty-backend](https://github.com/Babah20253/systeme-medrasty-backend)) doit tourner sur `http://localhost:8000`.
+L'API ([`backend/`](../backend)) doit tourner sur `http://localhost:8000`. Pour tout lancer d'un coup, voir le [README principal](../README.md).
 
 ### Avec Docker
 
 ```bash
-git clone https://github.com/Babah20253/systeme-medrasty-front-end.git
-cd systeme-medrasty-front-end
+git clone https://github.com/Babah20253/medrasty-pfe.git
+cd medrasty-pfe/web
 docker compose up -d --build
 ```
 
@@ -128,4 +128,4 @@ npm run dev          # lance la landing (3000) et les tableaux de bord (3001)
 
 ## Auteur
 
-**Babah** — Projet de fin d'études (PFE).
+**Babah Med Yahya** — Projet de fin d'études (PFE).

@@ -3,7 +3,7 @@
 #   http://localhost:3000  ->  landing (Next.js)
 #   http://localhost:3001  ->  tableaux de bord (React, servi par Nginx)
 #
-# L'API (dépôt systeme-medrasty-backend) doit tourner sur http://localhost:8000.
+# L'API (dossier backend/) doit tourner sur http://localhost:8000.
 # Lancer :  docker compose up -d --build
 
 services:

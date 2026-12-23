@@ -1,0 +1,5 @@
+# Chaque partie (backend/, web/, mobile/) a son propre .gitignore.
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

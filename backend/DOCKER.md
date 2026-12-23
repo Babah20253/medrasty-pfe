@@ -1,6 +1,6 @@
 # Medrasty — tout le projet dans Docker
 
-Depuis le dossier **PROJET_PFE** (racine) :
+Depuis la **racine du dépôt** :
 
 ```
 docker compose up -d --build
@@ -12,12 +12,12 @@ docker compose up -d --build
 | http://localhost:3001 | Dashboard (React, servi par Nginx) |
 | http://localhost:8000 | API : Nginx → 3 copies Django → PostgreSQL |
 
-Le fichier `PROJET_PFE/docker-compose.yml` inclut celui du backend (`version 1.1/docker-compose.yml`)
-et ajoute la landing et le dashboard. L'app Flutter (téléphone) reste hors Docker :
+Le fichier `docker-compose.yml` de la racine inclut celui du backend (`backend/docker-compose.yml`)
+et celui du web (`web/docker-compose.yml`). L'app Flutter (téléphone) reste hors Docker :
 elle appelle l'API sur le port 8000, comme avant.
 
 Les adresses vues par le navigateur (`http://localhost:8000`, etc.) sont figées au build des fronts :
-pour un vrai serveur, changer les `args` dans `PROJET_PFE/docker-compose.yml` puis reconstruire.
+pour un vrai serveur, définir `API_URL` (voir `web/docker-compose.yml`) puis reconstruire.
 
 ---
 

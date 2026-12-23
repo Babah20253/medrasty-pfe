@@ -1,0 +1,13 @@
+# Medrasty — tout le projet dans Docker
+#
+#   http://localhost:3000  ->  site vitrine (web/landing)
+#   http://localhost:3001  ->  tableaux de bord (web/front-my-app)
+#   http://localhost:8000  ->  API : Nginx -> 3 copies Django -> PostgreSQL
+#
+# Prérequis : copier backend/.env.example en backend/.env
+# Lancer :    docker compose up -d --build
+# L'app mobile (mobile/) se lance à part, avec Flutter.
+
+include:
+  - path: backend/docker-compose.yml
+  - path: web/docker-compose.yml

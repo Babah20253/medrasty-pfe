@@ -19,11 +19,11 @@ Suivi des notes, absences et annonces de ses enfants, à l'école comme à l'uni
 
 Medrasty est une plateforme de gestion scolaire et universitaire. Cette application est destinée aux **parents** : elle se connecte à la même API que le site web.
 
-| Dépôt | Contenu |
+| Dossier | Contenu |
 |---|---|
-| [systeme-medrasty-backend](https://github.com/Babah20253/systeme-medrasty-backend) | API REST Django, base de données, Docker |
-| [systeme-medrasty-front-end](https://github.com/Babah20253/systeme-medrasty-front-end) | Site web |
-| **systeme-medrasty-mobile** (ici) | Application mobile parents |
+| [`backend/`](../backend) | API REST Django, base de données, déploiement Docker |
+| [`web/`](../web) | Site vitrine (Next.js) et tableaux de bord (React) |
+| **`mobile/`** (ici) | Application mobile parents (Flutter) |
 
 ## Captures d'écran
 
@@ -56,11 +56,11 @@ Medrasty est une plateforme de gestion scolaire et universitaire. Cette applicat
 
 ## Démarrage
 
-Prérequis : [Flutter](https://docs.flutter.dev/get-started/install) 3.x et l'API ([systeme-medrasty-backend](https://github.com/Babah20253/systeme-medrasty-backend)) lancée sur le port 8000.
+Prérequis : [Flutter](https://docs.flutter.dev/get-started/install) 3.x et l'API ([`backend/`](../backend)) lancée sur le port 8000.
 
 ```bash
-git clone https://github.com/Babah20253/systeme-medrasty-mobile.git
-cd systeme-medrasty-mobile
+git clone https://github.com/Babah20253/medrasty-pfe.git
+cd medrasty-pfe/mobile
 flutter pub get
 flutter run
 ```
@@ -91,4 +91,4 @@ lib/
 
 ## Auteur
 
-**Babah** — Projet de fin d'études (PFE).
+**Babah Med Yahya** — Projet de fin d'études (PFE).
