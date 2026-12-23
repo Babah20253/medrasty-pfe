@@ -1,0 +1,28 @@
+# Medrasty — partie web dans Docker
+#
+#   http://localhost:3000  ->  landing (Next.js)
+#   http://localhost:3001  ->  tableaux de bord (React, servi par Nginx)
+#
+# L'API (dépôt systeme-medrasty-backend) doit tourner sur http://localhost:8000.
+# Lancer :  docker compose up -d --build
+
+services:
+  landing:
+    build:
+      context: landing
+      args:
+        NEXT_PUBLIC_API_URL: ${API_URL:-http://localhost:8000}
+        NEXT_PUBLIC_DASHBOARD_URL: ${DASHBOARD_URL:-http://localhost:3001}
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+
+  dashboard:
+    build:
+      context: front-my-app
+      args:
+        REACT_APP_API_URL: ${API_URL:-http://localhost:8000}
+        REACT_APP_LANDING_URL: ${LANDING_URL:-http://localhost:3000}
+    restart: unless-stopped
+    ports:
+      - "3001:80"
