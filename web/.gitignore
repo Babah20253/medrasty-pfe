@@ -4,3 +4,13 @@ landing/.next/
 front-my-app/node_modules/
 front-my-app/build/
 landing/.env*.local
+
+# Notes de travail et fichiers locaux
+/*.md
+!/README.md
+docs/ui/
+front-my-app/public/images/logo/*.exe
+front-my-app/public/images/logo/*.xlsx
+*.log
+.DS_Store
+Thumbs.db
