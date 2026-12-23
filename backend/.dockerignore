@@ -1,0 +1,28 @@
+# Environnement local
+.venv/
+venv/
+.env
+.claude/
+.vscode/
+.idea/
+
+# Données : elles vivent dans PostgreSQL et dans le volume "media"
+db.sqlite3
+db.sqlite3-journal
+media/
+staticfiles/
+*.json.gz
+
+# Documentation et notes (pas du code)
+DOC-PFE/
+DOC-PFE.rar
+*.md
+full_test_output.txt
+
+# Python / divers
+__pycache__/
+*.py[cod]
+*.log
+*.bak
+docker-compose.yml
+docker/nginx.conf
