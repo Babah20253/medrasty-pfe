@@ -16,11 +16,15 @@ export function LanguageProvider({ children }) {
     document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
   }, [locale]);
 
+  // t('a.b') ou t('a.b', { phone: '22…' }) → remplace {phone} dans la traduction
   const t = useCallback(
-    (key) => {
-      const value = getNested(translations[locale], key);
-      if (value !== undefined) return value;
-      return getNested(translations.fr, key) ?? key;
+    (key, vars) => {
+      let value = getNested(translations[locale], key);
+      if (value === undefined) value = getNested(translations.fr, key) ?? key;
+      if (vars && typeof value === 'string') {
+        value = value.replace(/\{(\w+)\}/g, (m, name) => (vars[name] !== undefined ? String(vars[name]) : m));
+      }
+      return value;
     },
     [locale]
   );
