@@ -19,6 +19,22 @@ from operations.serializers import AbsenceSerializer, GradeSerializer, IncidentS
 from schools.models import School
 
 
+
+def _resolve_base_subject(assignment, structured_subject):
+	"""Matière de base liée à une matière structurée.
+
+	Le nom d'une matière n'est pas unique : get_or_create(name=...) plantait
+	(MultipleObjectsReturned) dès qu'il existait deux matières homonymes.
+	On réutilise celle de l'affectation, sinon la première du même nom.
+	"""
+	from academics.models import Subject
+	if assignment is not None and assignment.subject_id:
+		return assignment.subject
+	existing = Subject.objects.filter(name=structured_subject.name).order_by('id').first()
+	if existing is not None:
+		return existing
+	return Subject.objects.create(name=structured_subject.name, is_active=True)
+
 class GradeViewSet(viewsets.ModelViewSet):
 	serializer_class = GradeSerializer
 	permission_classes = [IsAuthenticated]
@@ -803,9 +819,7 @@ class GradeViewSet(viewsets.ModelViewSet):
 					{'detail': f'No teaching assignment found for "{structured_subject.name}" in this class.'},
 					status=status.HTTP_403_FORBIDDEN,
 				)
-			from academics.models import Subject
-			subject_obj, _ = Subject.objects.get_or_create(name=structured_subject.name, defaults={'is_active': True})
-			subject_id = subject_obj.id
+			subject_id = _resolve_base_subject(assignment, structured_subject).id
 
 		else:
 			# École: structured_subject obligatoire (nouveau système)
@@ -830,9 +844,7 @@ class GradeViewSet(viewsets.ModelViewSet):
 						{'detail': f'No teaching assignment found for this subject in this class.'},
 						status=status.HTTP_403_FORBIDDEN,
 					)
-				from academics.models import Subject
-				subject_obj, _ = Subject.objects.get_or_create(name=structured_subject.name, defaults={'is_active': True})
-				subject_id = subject_obj.id
+				subject_id = _resolve_base_subject(assignment, structured_subject).id
 			else:
 				structured_subject = None
 				structured_subject_id = None
