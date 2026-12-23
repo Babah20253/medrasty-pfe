@@ -4,7 +4,7 @@ from unittest.mock import patch
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from academics.models import AcademicYear, CycleLevel, DepartmentSpecialty, Level, SchoolClass, Student, StudyCycle, Subject, TeachingAssignment, UniversityDepartment
+from academics.models import AcademicYear, CycleLevel, DepartmentSpecialty, Level, SchoolClass, Student, StructuredSubject, StudyCycle, Subject, TeachingAssignment, UniversityDepartment
 from accounts.models import DirectorProfile, ParentProfile, SecretaryProfile, TeacherProfile, User
 from schools.models import School
 
@@ -306,16 +306,25 @@ class ClassFormOptionsTests(APITestCase):
 		Level.objects.create(name='2eme Annee Primaire', order=2, school_cycle=Level.SchoolCycle.PRIMARY)
 		Level.objects.create(name='1ere Annee College', order=3, school_cycle=Level.SchoolCycle.COLLEGE)
 
+		self.primary = StudyCycle.objects.create(name='Primaire', institution_type='school', order=1)
+		self.college = StudyCycle.objects.create(name='College', institution_type='school', order=2)
+		StudyCycle.objects.create(name='Lycee', institution_type='school', order=3)
+		StudyCycle.objects.create(name='Licence', institution_type='university', order=1)
+		CycleLevel.objects.create(cycle=self.primary, name='1ere Annee', order=1)
+		CycleLevel.objects.create(cycle=self.primary, name='2eme Annee', order=2)
+		CycleLevel.objects.create(cycle=self.college, name='1ere AS', order=1)
+
 	def test_secretary_school_can_get_cycles_and_levels_by_cycle(self):
 		self.client.force_authenticate(self.secretary_user)
-		response = self.client.get('/api/academics/classes/form-options/', {'school_cycle': Level.SchoolCycle.PRIMARY})
+		response = self.client.get('/api/academics/classes/form-options/', {'cycle_id': self.primary.id})
 
 		self.assertEqual(response.status_code, status.HTTP_200_OK)
 		self.assertEqual(response.data['school_type'], School.SchoolType.SCHOOL)
 		self.assertEqual(response.data['school_id'], self.school.id)
+		# Seuls les cycles scolaires sont proposés (pas la Licence)
 		self.assertEqual(len(response.data['cycles']), 3)
-		self.assertEqual(len(response.data['levels']), 2)
-		self.assertTrue(all(item['school_cycle'] == Level.SchoolCycle.PRIMARY for item in response.data['levels']))
+		self.assertEqual(len(response.data['cycle_levels']), 2)
+		self.assertTrue(all(item['cycle'] == self.primary.id for item in response.data['cycle_levels']))
 
 	def test_level_list_can_be_filtered_by_cycle(self):
 		self.client.force_authenticate(self.secretary_user)
@@ -345,8 +354,11 @@ class UniversitySecretaryClassWorkflowTests(APITestCase):
 		self.academic_year = AcademicYear.objects.filter(school=self.university, is_active=True).first()
 		self.department = UniversityDepartment.objects.create(university=self.university, name='Sciences')
 		self.specialty = DepartmentSpecialty.objects.create(department=self.department, name='Informatique')
-		self.cycle = StudyCycle.objects.create(name='Licence')
+		self.cycle = StudyCycle.objects.create(name='Licence', institution_type='university')
 		self.cycle_level = CycleLevel.objects.create(cycle=self.cycle, name='L1', order=1)
+		CycleLevel.objects.create(cycle=self.cycle, name='L2', order=2)
+		self.department_2 = UniversityDepartment.objects.create(university=self.university, name='Lettres')
+		DepartmentSpecialty.objects.create(department=self.department_2, name='Histoire')
 
 	def test_university_secretary_gets_department_specialty_cycle_options(self):
 		self.client.force_authenticate(self.secretary_user)
@@ -404,9 +416,16 @@ class SchoolSecretaryStudentCreationTests(APITestCase):
 
 		self.academic_year = AcademicYear.objects.filter(school=self.school, is_active=True).first()
 		self.level_primary = Level.objects.create(name='6eme', order=1, school_cycle=Level.SchoolCycle.COLLEGE)
+		self.college = StudyCycle.objects.create(name='College', institution_type='school', order=2)
+		StudyCycle.objects.create(name='Primaire', institution_type='school', order=1)
+		StudyCycle.objects.create(name='Lycee', institution_type='school', order=3)
+		self.cycle_level_6 = CycleLevel.objects.create(cycle=self.college, name='6eme', order=1)
+		CycleLevel.objects.create(cycle=self.college, name='5eme', order=2)
 		self.class_a = SchoolClass.objects.create(
 			school=self.school,
 			level=self.level_primary,
+			cycle=self.college,
+			cycle_level=self.cycle_level_6,
 			academic_year=self.academic_year,
 			name='6e A',
 			capacity=40,
@@ -443,14 +462,14 @@ class SchoolSecretaryStudentCreationTests(APITestCase):
 		self.client.force_authenticate(self.secretary_user)
 		response = self.client.get(
 			'/api/academics/students/form-options/',
-			{'school_cycle': Level.SchoolCycle.COLLEGE, 'level_id': self.level_primary.id},
+			{'cycle_id': self.college.id, 'cycle_level_id': self.cycle_level_6.id},
 		)
 
 		self.assertEqual(response.status_code, status.HTTP_200_OK)
 		self.assertEqual(response.data['school_type'], School.SchoolType.SCHOOL)
-		self.assertTrue(len(response.data['cycles']) >= 3)
-		self.assertEqual(len(response.data['levels']), 1)
-		self.assertEqual(response.data['levels'][0]['school_cycle'], Level.SchoolCycle.COLLEGE)
+		self.assertEqual(len(response.data['cycles']), 3)
+		self.assertEqual(len(response.data['cycle_levels']), 2)
+		self.assertTrue(all(item['cycle'] == self.college.id for item in response.data['cycle_levels']))
 		self.assertEqual(len(response.data['classes']), 1)
 		self.assertEqual(response.data['classes'][0]['id'], self.class_a.id)
 
@@ -699,6 +718,15 @@ class SchoolSecretaryTeacherAssignmentTests(APITestCase):
 			name='3e B',
 		)
 		self.subject = Subject.objects.create(name='Mathematiques', is_active=True)
+		self.cycle = StudyCycle.objects.create(name='College TP', institution_type='school')
+		self.cycle_level = CycleLevel.objects.create(cycle=self.cycle, name='4eme', order=1)
+		self.structured_subject = StructuredSubject.objects.create(
+			mode=StructuredSubject.StructureMode.SCHOOL,
+			cycle=self.cycle,
+			level=self.cycle_level,
+			name='Mathematiques',
+			coefficient=4,
+		)
 
 	def test_school_secretary_can_create_teacher_and_assignment_in_same_form(self):
 		self.client.force_authenticate(self.secretary_user)
@@ -707,6 +735,7 @@ class SchoolSecretaryTeacherAssignmentTests(APITestCase):
 			{
 				'school_class': self.school_class.id,
 				'subject': self.subject.id,
+				'structured_subject': self.structured_subject.id,
 				'academic_year': self.academic_year.id,
 				'teacher_name': 'Prof Maths',
 				'teacher_phone': '41230400',
@@ -730,6 +759,7 @@ class SchoolSecretaryTeacherAssignmentTests(APITestCase):
 			{
 				'school_class': self.school_class.id,
 				'subject': self.subject.id,
+				'structured_subject': self.structured_subject.id,
 				'academic_year': self.academic_year.id,
 				'teacher_name': 'Prof 1',
 				'teacher_phone': '41230401',
@@ -744,6 +774,7 @@ class SchoolSecretaryTeacherAssignmentTests(APITestCase):
 			{
 				'school_class': self.school_class.id,
 				'subject': self.subject.id,
+				'structured_subject': self.structured_subject.id,
 				'academic_year': self.academic_year.id,
 				'teacher_name': 'Prof 2',
 				'teacher_phone': '41230402',
@@ -753,7 +784,7 @@ class SchoolSecretaryTeacherAssignmentTests(APITestCase):
 		)
 
 		self.assertEqual(second.status_code, status.HTTP_400_BAD_REQUEST)
-		self.assertIn('subject', second.data)
+		self.assertIn('structured_subject', second.data)
 
 	def test_secretary_can_search_teacher_by_phone_and_get_existing_assignments(self):
 		teacher_user = User.objects.create_user(
@@ -795,6 +826,7 @@ class SchoolSecretaryTeacherAssignmentTests(APITestCase):
 				'teacher': teacher_profile.id,
 				'school_class': self.school_class.id,
 				'subject': self.subject.id,
+				'structured_subject': self.structured_subject.id,
 				'academic_year': self.academic_year.id,
 			},
 			format='json',
@@ -807,6 +839,7 @@ class SchoolSecretaryTeacherAssignmentTests(APITestCase):
 				'teacher': teacher_profile.id,
 				'school_class': self.school_class_b.id,
 				'subject': self.subject.id,
+				'structured_subject': self.structured_subject.id,
 				'academic_year': self.academic_year.id,
 			},
 			format='json',
@@ -835,7 +868,7 @@ class UniversitySecretaryTeacherAssignmentTests(APITestCase):
 		self.academic_year = AcademicYear.objects.filter(school=self.university, is_active=True).first()
 		self.department = UniversityDepartment.objects.create(university=self.university, name='Sciences')
 		self.specialty = DepartmentSpecialty.objects.create(department=self.department, name='Informatique')
-		self.cycle = StudyCycle.objects.create(name='Licence Profs')
+		self.cycle = StudyCycle.objects.create(name='Licence Profs', institution_type='university')
 		self.cycle_level = CycleLevel.objects.create(cycle=self.cycle, name='L2', order=2)
 		self.level = Level.objects.create(name='L2', order=2, school_cycle=Level.SchoolCycle.UNIVERSITY)
 		self.school_class = SchoolClass.objects.create(
@@ -863,6 +896,26 @@ class UniversitySecretaryTeacherAssignmentTests(APITestCase):
 			cycle_level=self.cycle_level_2,
 			name='L3 MATH A',
 		)
+		self.structured_subject = StructuredSubject.objects.create(
+			mode=StructuredSubject.StructureMode.UNIVERSITY,
+			university=self.university,
+			department=self.department,
+			specialty=self.specialty,
+			cycle=self.cycle,
+			level=self.cycle_level,
+			name='Algorithmique',
+			coefficient=3,
+		)
+		self.structured_subject_2 = StructuredSubject.objects.create(
+			mode=StructuredSubject.StructureMode.UNIVERSITY,
+			university=self.university,
+			department=self.department_2,
+			specialty=self.specialty_2,
+			cycle=self.cycle,
+			level=self.cycle_level_2,
+			name='Analyse',
+			coefficient=3,
+		)
 
 	def test_university_assignment_form_options_are_dependency_based(self):
 		self.client.force_authenticate(self.secretary_user)
@@ -884,6 +937,8 @@ class UniversitySecretaryTeacherAssignmentTests(APITestCase):
 		self.assertEqual(len(response.data['cycle_levels']), 2)
 		self.assertEqual(len(response.data['classes']), 1)
 		self.assertEqual(response.data['classes'][0]['id'], self.school_class.id)
+		self.assertEqual(len(response.data['structured_subjects']), 1)
+		self.assertEqual(response.data['structured_subjects'][0]['id'], self.structured_subject.id)
 
 	def test_university_secretary_can_create_teacher_and_assignment_with_university_chain(self):
 		self.client.force_authenticate(self.secretary_user)
@@ -896,6 +951,7 @@ class UniversitySecretaryTeacherAssignmentTests(APITestCase):
 				'cycle_level': self.cycle_level.id,
 				'school_class': self.school_class.id,
 				'subject': self.subject.id,
+				'structured_subject': self.structured_subject.id,
 				'academic_year': self.academic_year.id,
 				'teacher_name': 'Prof Univ',
 				'teacher_phone': '41230500',
@@ -920,6 +976,7 @@ class UniversitySecretaryTeacherAssignmentTests(APITestCase):
 				'cycle_level': self.cycle_level.id,
 				'school_class': self.school_class.id,
 				'subject': self.subject.id,
+				'structured_subject': self.structured_subject.id,
 				'academic_year': self.academic_year.id,
 				'teacher_name': 'Prof Univ 1',
 				'teacher_phone': '41230501',
@@ -938,6 +995,7 @@ class UniversitySecretaryTeacherAssignmentTests(APITestCase):
 				'cycle_level': self.cycle_level.id,
 				'school_class': self.school_class.id,
 				'subject': self.subject.id,
+				'structured_subject': self.structured_subject.id,
 				'academic_year': self.academic_year.id,
 				'teacher_name': 'Prof Univ 2',
 				'teacher_phone': '41230502',
@@ -947,7 +1005,7 @@ class UniversitySecretaryTeacherAssignmentTests(APITestCase):
 		)
 
 		self.assertEqual(second.status_code, status.HTTP_400_BAD_REQUEST)
-		self.assertIn('subject', second.data)
+		self.assertIn('structured_subject', second.data)
 
 	def test_university_secretary_can_search_existing_teacher_by_phone(self):
 		teacher_user = User.objects.create_user(
@@ -992,6 +1050,7 @@ class UniversitySecretaryTeacherAssignmentTests(APITestCase):
 				'cycle_level': self.cycle_level.id,
 				'school_class': self.school_class.id,
 				'subject': self.subject.id,
+				'structured_subject': self.structured_subject.id,
 				'academic_year': self.academic_year.id,
 			},
 			format='json',
@@ -1008,6 +1067,7 @@ class UniversitySecretaryTeacherAssignmentTests(APITestCase):
 				'cycle_level': self.cycle_level_2.id,
 				'school_class': self.school_class_2.id,
 				'subject': self.subject.id,
+				'structured_subject': self.structured_subject_2.id,
 				'academic_year': self.academic_year.id,
 			},
 			format='json',

@@ -114,7 +114,8 @@ class StudyCycleTests(AcademicStructureTestBase):
         response = self.client.get('/api/academics/study-cycles/')
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertGreaterEqual(response.data['count'], 3)
+        # L'API renvoie une liste simple (sans pagination)
+        self.assertGreaterEqual(len(response.data), 3)
 
     def test_superadmin_can_delete_cycle(self):
         """SuperAdmin should be able to delete study cycles"""

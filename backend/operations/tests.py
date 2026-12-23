@@ -261,7 +261,8 @@ class GradeTeacherWorkflowTests(APITestCase):
 		self.assertEqual(card['graded_students'], 1)
 		self.assertEqual(card['total_students'], 2)
 		self.assertEqual(card['progress'], '1/2')
-		self.assertEqual(card['context_label'], 'Primary')
+		# Le libellé affiche le niveau de la classe (plus précis que le cycle)
+		self.assertEqual(card['context_label'], self.level.name)
 
 	def test_school_report_card_is_generated_when_all_class_subjects_are_complete(self):
 		second_subject = Subject.objects.create(name='Francais')
@@ -755,12 +756,14 @@ class GradeTeacherUniversityWorkflowTests(APITestCase):
 			teacher=self.teacher_profile,
 			school_class=self.assigned_class,
 			subject=subject_algebre,
+			structured_subject=ss_algebre,
 			academic_year=self.academic_year,
 		)
 		TeachingAssignment.objects.create(
 			teacher=self.teacher_profile,
 			school_class=self.assigned_class,
 			subject=subject_algo,
+			structured_subject=ss_algo,
 			academic_year=self.academic_year,
 		)
 
@@ -814,11 +817,11 @@ class GradeTeacherUniversityWorkflowTests(APITestCase):
 		self.assertEqual(report_card.modules.first().status, 'valid')
 		self.assertTrue(all(line.status == 'valid' for line in report_card.modules.first().lines.all()))
 
-		# Vérifier la moyenne générale:
-		# Algèbre: (14+16)/2 = 15, coef=2  → 30
-		# Algo: (10+12)/2 = 11, coef=3     → 33
-		# Moy générale = (30+33)/(2+3) = 63/5 = 12.60
-		self.assertEqual(float(report_card.general_average), 12.60)
+		# Vérifier la moyenne générale (formule université : devoir × 0,4 + compos × 0,6) :
+		# Algèbre : 14×0,4 + 16×0,6 = 15,2 ; coef 2 → 30,4
+		# Algo    : 10×0,4 + 12×0,6 = 11,2 ; coef 3 → 33,6
+		# Moyenne générale = (30,4 + 33,6) / (2 + 3) = 64 / 5 = 12,80
+		self.assertEqual(float(report_card.general_average), 12.80)
 
 		# Récupérer via endpoint
 		resp_get = self.client.get(
