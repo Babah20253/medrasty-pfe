@@ -2,6 +2,8 @@ import '../styles/global.css';
 
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { ThemeProvider } from '@/components/medrasty/ThemeProvider';
+import { LanguageProvider } from '@/components/medrasty/LanguageProvider';
 
 export const metadata: Metadata = {
   title: 'Medrasty — Gestion Scolaire Intelligente',
@@ -11,7 +13,9 @@ export const metadata: Metadata = {
 
 const RootLayout = ({ children }: { children: ReactNode }) => (
   <html lang="fr">
-    <body>{children}</body>
+    <body>
+      <ThemeProvider><LanguageProvider>{children}</LanguageProvider></ThemeProvider>
+    </body>
   </html>
 );
 

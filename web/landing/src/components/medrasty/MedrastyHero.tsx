@@ -1,60 +1,57 @@
 'use client';
 
-type MedrastyHeroProps = {
-  onConnexionClick: () => void;
-};
+import Link from 'next/link';
+import { useLanguage } from './LanguageProvider';
 
-const MedrastyHero = ({ onConnexionClick }: MedrastyHeroProps) => (
-  <section className="relative overflow-hidden bg-gradient-to-b from-primary-100 via-white to-white py-20">
-    <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(14,116,144,0.12),transparent_40%),radial-gradient(circle_at_80%_10%,rgba(59,130,246,0.14),transparent_36%)]" />
-    <div className="mx-auto max-w-screen-lg px-4 text-center">
-      <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-primary-600">
-        Plateforme intelligente
-      </p>
-      <h1 className="text-5xl font-bold leading-tight text-gray-900 md:text-6xl">
-        Medrasty
-      </h1>
-      <p className="mt-4 text-2xl font-semibold text-gray-800 md:text-3xl">
-        Plateforme Intelligente de Gestion Scolaire
-      </p>
-      <p className="mx-auto mt-6 max-w-2xl text-lg text-gray-600 md:text-xl">
-        Une solution centralisée reliant administration, enseignants,
-        supervision et parents dans un même environnement sécurisé.
-      </p>
-      <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
-        <button
-          type="button"
-          onClick={onConnexionClick}
-          className="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-8 py-3 text-lg font-semibold text-white shadow-lg shadow-primary-300/60 transition hover:-translate-y-0.5 hover:bg-primary-700 hover:shadow-xl hover:shadow-primary-300/70"
-        >
-          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden>
-            <path
-              d="M8 11V8.8C8 6.7 9.8 5 12 5s4 1.7 4 3.8V11"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-            />
-            <rect
-              x="6"
-              y="11"
-              width="12"
-              height="8"
-              rx="2"
-              stroke="currentColor"
-              strokeWidth="1.8"
-            />
-          </svg>
-          Connexion
-        </button>
-        <a
-          href="#portails"
-          className="rounded-lg border-2 border-primary-500 bg-white/80 px-8 py-3 text-lg font-semibold text-primary-700 transition hover:-translate-y-0.5 hover:bg-primary-100"
-        >
-          Découvrir le système
-        </a>
+const MedrastyHero = () => {
+  const { t } = useLanguage();
+  const h = t.hero;
+
+  return (
+    <section
+      className="relative min-h-screen"
+      style={{ backgroundImage: 'url(/images/pixelbackground.jpg)', backgroundSize: 'cover', backgroundPosition: 'center', backgroundAttachment: 'fixed' }}
+    >
+      <div className="fixed inset-0 bg-gradient-to-br from-primary-900/80 via-primary-800/60 to-primary-600/40 pointer-events-none" />
+
+      <div className="relative z-10 mx-auto flex min-h-screen max-w-screen-xl flex-col items-start justify-center px-8 py-32 md:px-16">
+
+        <p className="mb-6 text-sm font-bold tracking-widest text-primary-200 uppercase">
+          {h.tag}
+        </p>
+
+        <h1 className="mb-4 max-w-3xl text-5xl font-black leading-tight text-white md:text-6xl">
+          {h.title},&nbsp;
+          <span className="text-white/80 font-semibold text-3xl md:text-4xl block mt-2">{h.subtitle}</span>
+        </h1>
+
+        <p className="mb-10 max-w-xl text-base text-white/70 md:text-lg leading-relaxed">
+          {h.desc}
+        </p>
+
+        <div className="flex flex-wrap items-center gap-4">
+          <Link href="/connexion" className="btn-slide btn-slide--primary">
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden>
+              <path d="M8 11V8.8C8 6.7 9.8 5 12 5s4 1.7 4 3.8V11" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+              <rect x="6" y="11" width="12" height="8" rx="2" stroke="currentColor" strokeWidth="2"/>
+            </svg>
+            {h.cta}
+          </Link>
+          <Link href="/a-propos" className="btn-slide btn-slide--ghost">
+            {h.learn}
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden>
+              <path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </Link>
+        </div>
+
       </div>
-    </div>
-  </section>
-);
+
+      <p className="pointer-events-none absolute bottom-6 right-8 select-none text-8xl font-black text-white/5 md:text-9xl">
+        Medrasty
+      </p>
+    </section>
+  );
+};
 
 export { MedrastyHero };
