@@ -1,199 +1,171 @@
 import React, { useMemo, useState } from 'react';
 import { useSecretary } from '../../context/SecretaryContext';
 import { useToast } from '../../context/ToastContext';
+import { useLanguage } from '../../context/LanguageContext';
 import DataTable from '../../components/DataTable';
 import GlassCard from '../../components/GlassCard';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import ProfilePanel, { ProfileRow } from '../../components/secretary/ProfilePanel';
-import SectionSelector, { formatSectionNames } from '../../components/secretary/SectionSelector';
 import { DeleteIconButton, EditIconButton } from '../../components/actions/RowActionButtons';
 
-const EMPTY = {
-  name: '',
-  assignment: '',
-  shift: 'Matin',
-  phone: '',
-  email: '',
-  hired_at: new Date().toISOString().slice(0, 10),
-  section_ids: [],
-};
+const EMPTY_CREATE = { full_name: '', phone: '', password: '' };
+const EMPTY_EDIT   = { full_name: '', phone: '' };
 
 export default function SecretarySupervisorsPage() {
-  const { supervisors, sections, globalSearch, addSupervisor, updateSupervisor, deleteSupervisor } =
-    useSecretary();
+  const { supervisors, globalSearch, addStaff, updateStaff, deleteStaff } = useSecretary();
   const { addToast } = useToast();
+  const { t } = useLanguage();
 
-  const [form, setForm] = useState(EMPTY);
-  const [editId, setEditId] = useState(null);
+  const [createForm, setCreateForm] = useState(EMPTY_CREATE);
+  const [editId,     setEditId]     = useState(null);
+  const [editForm,   setEditForm]   = useState(EMPTY_EDIT);
   const [selectedId, setSelectedId] = useState(null);
-  const [deleteId, setDeleteId] = useState(null);
+  const [deleteId,   setDeleteId]   = useState(null);
+  const [saving,     setSaving]     = useState(false);
 
   const q = globalSearch.trim().toLowerCase();
-
   const rows = useMemo(() => {
     if (!q) return supervisors;
-    return supervisors.filter((s) => {
-      const hay = `${s.name} ${s.assignment} ${s.shift} ${s.email}`.toLowerCase();
-      return hay.includes(q);
-    });
+    return supervisors.filter((s) =>
+      `${s.name} ${s.phone}`.toLowerCase().includes(q)
+    );
   }, [supervisors, q]);
 
   const selected = supervisors.find((s) => s.id === selectedId);
 
-  const reset = () => {
-    setForm(EMPTY);
-    setEditId(null);
-  };
-
-  const submit = (e) => {
+  const handleCreate = async (e) => {
     e.preventDefault();
-    if (!form.name.trim()) {
-      addToast('Le nom est requis.', 'error');
+    if (!createForm.full_name.trim() || !createForm.phone.trim() || createForm.password.length < 6) {
+      addToast(t('secretary.supervisorsPage.requiredFields'), 'error');
       return;
     }
-    if (editId) {
-      updateSupervisor(editId, form);
-      addToast('Fiche surveillant mise à jour.');
-    } else {
-      addSupervisor(form);
-      addToast('Surveillant ajouté.');
+    setSaving(true);
+    try {
+      await addStaff({ name: createForm.full_name.trim(), phone: createForm.phone.trim(), password: createForm.password, role: 'supervisor' });
+      addToast(t('secretary.supervisorsPage.added'));
+      setCreateForm(EMPTY_CREATE);
+    } catch (err) {
+      addToast(err.message || t('secretary.supervisorsPage.addError'), 'error');
+    } finally {
+      setSaving(false);
     }
-    reset();
   };
 
-  const columns = [
-    { key: 'name', label: 'Nom' },
-    { key: 'assignment', label: 'Affectation' },
+  const startEdit = (s) => {
+    setEditId(s.id);
+    setEditForm({ full_name: s.name || '', phone: s.phone || '' });
+  };
+
+  const handleUpdate = async (e) => {
+    e.preventDefault();
+    if (!editForm.full_name.trim()) { addToast(t('secretary.supervisorsPage.nameRequired'), 'error'); return; }
+    setSaving(true);
+    try {
+      await updateStaff(editId, { name: editForm.full_name.trim(), phone: editForm.phone.trim() });
+      addToast(t('secretary.supervisorsPage.updated'));
+      setEditId(null);
+    } catch (err) {
+      addToast(err.message || t('common.error'), 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const columns = useMemo(() => [
+    { key: 'name',  label: t('secretary.supervisorsPage.colFullName') },
+    { key: 'phone', label: t('secretary.supervisorsPage.colPhone') },
     {
-      key: 'sections',
-      label: 'Classes',
-      render: (r) => formatSectionNames(sections, r.section_ids),
+      key: 'status', label: t('secretary.supervisorsPage.colStatus'),
+      render: (r) => <span className={`status-pill ${r.is_active ? 'status-pill--active' : 'status-pill--inactive'}`}>{r.is_active ? t('secretary.supervisorsPage.statusActive') : t('secretary.supervisorsPage.statusSuspended')}</span>,
     },
-    { key: 'shift', label: 'Créneau' },
-    { key: 'phone', label: 'Téléphone' },
     {
-      key: 'actions',
-      label: 'Actions',
+      key: 'actions', label: t('common.actions'),
       render: (r) => (
         <div className="table-actions">
-          <button type="button" className="btn btn--sm btn--ghost" onClick={() => setSelectedId(r.id)}>
-            Profil
-          </button>
-          <EditIconButton
-            onClick={() => {
-              setEditId(r.id);
-              setForm({
-                name: r.name,
-                assignment: r.assignment,
-                shift: r.shift,
-                phone: r.phone,
-                email: r.email,
-                hired_at: r.hired_at,
-                section_ids: [...(r.section_ids || [])],
-              });
-            }}
-          />
+          <button type="button" className="btn btn--sm btn--ghost" onClick={() => setSelectedId(r.id)}>{t('secretary.supervisorsPage.profile')}</button>
+          <EditIconButton onClick={() => startEdit(r)} />
           <DeleteIconButton onClick={() => setDeleteId(r.id)} />
         </div>
       ),
     },
-  ];
+  ], [t]);
 
   return (
     <div className="page">
       <header className="page-header">
-        <h1>Gestion des surveillants</h1>
-        <p className="page-header__sub">
-          Création et mise à jour des comptes et données des surveillants.
-        </p>
+        <div>
+          <h1>{t('secretary.supervisorsPage.title')}</h1>
+          <p className="page-header__sub">{supervisors.length} {t('secretary.supervisorsPage.count')}</p>
+        </div>
       </header>
 
       <div className="registry-layout">
         <div className="registry-layout__main">
-          <GlassCard className="form-card">
-            <h2>{editId ? 'Modifier le surveillant' : 'Nouveau surveillant'}</h2>
-            <form className="form-grid" onSubmit={submit}>
-              <label className="field">
-                <span>Nom complet</span>
-                <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-              </label>
-              <label className="field">
-                <span>Affectation / zone</span>
-                <input
-                  value={form.assignment}
-                  onChange={(e) => setForm({ ...form, assignment: e.target.value })}
-                  placeholder="Cour principale, Bâtiment B..."
-                />
-              </label>
-              <label className="field">
-                <span>Créneau</span>
-                <select value={form.shift} onChange={(e) => setForm({ ...form, shift: e.target.value })}>
-                  <option value="Matin">Matin</option>
-                  <option value="Après-midi">Après-midi</option>
-                  <option value="Journée">Journée complète</option>
-                </select>
-              </label>
-              <label className="field">
-                <span>Téléphone</span>
-                <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-              </label>
-              <label className="field">
-                <span>Email</span>
-                <input
-                  type="email"
-                  value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                />
-              </label>
-              <label className="field">
-                <span>Date d&apos;embauche</span>
-                <input
-                  type="date"
-                  value={form.hired_at}
-                  onChange={(e) => setForm({ ...form, hired_at: e.target.value })}
-                />
-              </label>
-              <SectionSelector
-                sections={sections}
-                selectedIds={form.section_ids}
-                onChange={(section_ids) => setForm({ ...form, section_ids })}
-              />
-              <div className="form-actions">
-                <button type="submit" className="btn btn--primary">
-                  {editId ? 'Enregistrer' : 'Ajouter'}
-                </button>
-                {editId && (
-                  <button type="button" className="btn btn--ghost" onClick={reset}>
-                    Annuler
-                  </button>
-                )}
-              </div>
-            </form>
-          </GlassCard>
 
-          <DataTable columns={columns} rows={rows} emptyMessage="Aucun surveillant." />
+          {!editId && (
+            <GlassCard className="form-card">
+              <h2>{t('secretary.supervisorsPage.newSupervisor')}</h2>
+              <form className="form-grid" onSubmit={handleCreate}>
+                <label className="field">
+                  <span>{t('secretary.supervisorsPage.fullName')}</span>
+                  <input value={createForm.full_name} onChange={(e) => setCreateForm({ ...createForm, full_name: e.target.value })} />
+                </label>
+                <label className="field">
+                  <span>{t('secretary.supervisorsPage.phone')}</span>
+                  <input type="tel" value={createForm.phone} onChange={(e) => setCreateForm({ ...createForm, phone: e.target.value })} />
+                </label>
+                <label className="field">
+                  <span>{t('secretary.supervisorsPage.password')}</span>
+                  <input type="password" value={createForm.password} onChange={(e) => setCreateForm({ ...createForm, password: e.target.value })} placeholder={t('secretary.supervisorsPage.passwordPlaceholder')} />
+                </label>
+                <div className="form-actions">
+                  <button type="submit" className="btn btn--primary" disabled={saving}>{saving ? t('secretary.supervisorsPage.adding') : t('secretary.supervisorsPage.addBtn')}</button>
+                </div>
+              </form>
+            </GlassCard>
+          )}
+
+          {editId && (
+            <GlassCard className="form-card">
+              <h2>{t('secretary.supervisorsPage.editSupervisor')}</h2>
+              <form className="form-grid" onSubmit={handleUpdate}>
+                <label className="field">
+                  <span>{t('secretary.supervisorsPage.fullName')}</span>
+                  <input value={editForm.full_name} onChange={(e) => setEditForm({ ...editForm, full_name: e.target.value })} autoFocus />
+                </label>
+                <label className="field">
+                  <span>{t('secretary.supervisorsPage.phone')}</span>
+                  <input type="tel" value={editForm.phone} onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })} />
+                </label>
+                <div className="form-actions">
+                  <button type="submit" className="btn btn--primary" disabled={saving}>{saving ? t('secretary.supervisorsPage.saving') : t('secretary.supervisorsPage.saveBtn')}</button>
+                  <button type="button" className="btn btn--ghost" onClick={() => setEditId(null)} disabled={saving}>{t('common.cancel')}</button>
+                </div>
+              </form>
+            </GlassCard>
+          )}
+
+          <DataTable columns={columns} rows={rows} emptyMessage={t('secretary.supervisorsPage.noData')} />
         </div>
 
         {selected && (
-          <ProfilePanel title={`Profil — ${selected.name}`} onClose={() => setSelectedId(null)}>
-            <ProfileRow label="Affectation" value={selected.assignment} />
-            <ProfileRow label="Classes" value={formatSectionNames(sections, selected.section_ids)} />
-            <ProfileRow label="Créneau" value={selected.shift} />
-            <ProfileRow label="Téléphone" value={selected.phone} />
-            <ProfileRow label="Email" value={selected.email} />
-            <ProfileRow label="Embauche" value={selected.hired_at} />
+          <ProfilePanel title={`${t('secretary.supervisorsPage.profile')} — ${selected.name}`} onClose={() => setSelectedId(null)}>
+            <ProfileRow label={t('secretary.supervisorsPage.profilePhone')} value={selected.phone} />
+            <ProfileRow label={t('secretary.supervisorsPage.profileStatus')} value={selected.is_active ? t('secretary.supervisorsPage.statusActive') : t('secretary.supervisorsPage.statusSuspended')} />
+            <ProfileRow label={t('secretary.supervisorsPage.profileAddedAt')} value={selected.hired_at || '—'} />
           </ProfilePanel>
         )}
       </div>
 
       <ConfirmDialog
         open={Boolean(deleteId)}
-        title="Supprimer le surveillant"
-        message="La fiche sera retirée du système."
-        onConfirm={() => {
-          deleteSupervisor(deleteId);
-          if (selectedId === deleteId) setSelectedId(null);
-          addToast('Surveillant supprimé.');
+        title={t('secretary.supervisorsPage.deleteTitle')}
+        message={t('secretary.supervisorsPage.deleteMsg')}
+        confirmLabel={t('common.delete')}
+        variant="danger"
+        onConfirm={async () => {
+          try { await deleteStaff(deleteId, 'supervisor'); if (selectedId === deleteId) setSelectedId(null); addToast(t('secretary.supervisorsPage.deleted')); }
+          catch (err) { addToast(err.message || t('common.error'), 'error'); }
           setDeleteId(null);
         }}
         onCancel={() => setDeleteId(null)}
