@@ -1,230 +1,96 @@
-import React, { useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useSupervisor } from '../../context/SupervisorContext';
-import GlassCard from '../../components/GlassCard';
+import { useLanguage } from '../../context/LanguageContext';
+import { apiGet } from '../../utils/api';
+
+const Icon = ({ children, size = 26, color = 'currentColor' }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    {children}
+  </svg>
+);
+const IconAbsence = (p) => <Icon {...p}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" y1="8" x2="23" y2="14"/><line x1="23" y1="8" x2="17" y2="14"/></Icon>;
+const IconAnnonce = (p) => <Icon {...p}><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></Icon>;
+const IconBell    = (p) => <Icon {...p}><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></Icon>;
+
+const PALETTES = [
+  { bg: 'rgba(229,62,62,0.12)',  stroke: '#e53e3e' },
+  { bg: 'rgba(70,95,255,0.12)', stroke: '#465fff'  },
+  { bg: 'rgba(251,101,20,0.12)',stroke: '#fb6514'  },
+];
+
+function KpiCard({ icon, label, value, palette, action, loading }) {
+  const navigate = useNavigate();
+  return (
+    <div
+      className="glass-card"
+      onClick={action ? () => navigate(action) : undefined}
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: '1rem',
+        padding: '1.25rem 1.5rem',
+        cursor: action ? 'pointer' : 'default',
+        borderInlineStart: `4px solid ${palette.stroke}`,
+        transition: 'box-shadow 0.15s',
+      }}
+    >
+      <div style={{
+        width: 52, height: 52, borderRadius: '0.75rem',
+        background: palette.bg,
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        flexShrink: 0,
+      }}>
+        {React.cloneElement(icon, { size: 26, color: palette.stroke })}
+      </div>
+      <div style={{ minWidth: 0 }}>
+        <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 500 }}>{label}</p>
+        <strong style={{ fontSize: '2rem', fontWeight: 800, color: palette.stroke, lineHeight: 1.2 }}>
+          {loading ? '…' : value}
+        </strong>
+      </div>
+    </div>
+  );
+}
 
 export default function SupervisorDashboardPage() {
-  const {
-    profile,
-    school,
-    supervisedClasses,
-    students,
-    studentAttendance,
-    disciplineNotes,
-    sentAnnouncements,
-    receivedAnnouncements,
-  } = useSupervisor();
+  const { t } = useLanguage();
+  const { school, loading: ctxLoading } = useSupervisor();
 
-  const today = '2026-05-20';
-  const absentToday = useMemo(
-    () => studentAttendance.filter((a) => a.date === today && a.status === 'absent').length,
-    [studentAttendance, today]
-  );
+  const [stats, setStats]       = useState(null);
+  const [statsLoading, setStatsLoading] = useState(true);
 
-  const incidentsWeek = useMemo(() => {
-    const since = new Date(today);
-    since.setDate(since.getDate() - 7);
-    return disciplineNotes.filter((item) => new Date(item.date) >= since).length;
-  }, [disciplineNotes, today]);
+  useEffect(() => {
+    apiGet('/api/operations/supervisor-dashboard/stats/')
+      .then((d) => setStats(d))
+      .catch(() => setStats(null))
+      .finally(() => setStatsLoading(false));
+  }, []);
 
-  const severeIncidents = useMemo(
-    () =>
-      disciplineNotes
-        .filter((item) => item.severity === 'high' || item.severity === 'medium')
-        .sort((a, b) => new Date(b.date) - new Date(a.date))
-        .slice(0, 5)
-        .map((item) => {
-          const student = students.find((s) => s.id === item.student_id);
-          return {
-            ...item,
-            studentName:
-              student
-                ? `${student.first_name} ${student.last_name}`
-                : `Élève #${item.student_id}`,
-          };
-        }),
-    [disciplineNotes, students]
-  );
+  const loading = ctxLoading || statsLoading;
 
-  const absenteeismByClass = useMemo(
-    () =>
-      supervisedClasses.map((cls) => {
-        const classStudents = students.filter((s) => s.class_id === cls.id);
-        const absentCount = classStudents.filter((student) =>
-          studentAttendance.some(
-            (entry) => entry.student_id === student.id && entry.date === today && entry.status === 'absent'
-          )
-        ).length;
-        const rate = classStudents.length ? Math.round((absentCount / classStudents.length) * 100) : 0;
-        return {
-          id: cls.id,
-          name: cls.name,
-          absentCount,
-          rate,
-        };
-      }),
-    [supervisedClasses, students, studentAttendance, today]
-  );
-
-  const announcementPerformance = useMemo(
-    () =>
-      sentAnnouncements.slice(0, 4).map((item) => {
-        const recipients = item.target_classes.reduce((acc, classId) => {
-          const classSize = students.filter((student) => student.class_id === classId).length;
-          return acc + classSize;
-        }, 0);
-        return {
-          ...item,
-          recipients,
-        };
-      }),
-    [sentAnnouncements, students]
-  );
+  const cards = [
+    { icon: <IconAbsence />, label: t('supervisor.dashboard.kpi.absencesToday'),       value: stats?.absences_today       ?? '—', palette: PALETTES[0], action: '/supervisor/absences'      },
+    { icon: <IconAnnonce />, label: t('supervisor.dashboard.kpi.announcementsSent'),   value: stats?.announcements_sent   ?? '—', palette: PALETTES[1], action: '/supervisor/annonces'      },
+    { icon: <IconBell />,    label: t('supervisor.dashboard.kpi.unreadNotifications'), value: stats?.unread_notifications ?? '—', palette: PALETTES[2], action: '/supervisor/notifications' },
+  ];
 
   return (
     <div className="page dashboard-page">
       <header className="page-header">
         <div>
-          <h1>Tableau de bord — Surveillant</h1>
+          <h1>{t('supervisor.dashboard.pageTitle')} — {school?.name || ''}</h1>
           <p className="page-header__sub">
-            {profile.name} — {profile.assignment} · {school.name}
+            {school?.type === 'university' ? t('supervisor.dashboard.univType') : t('supervisor.dashboard.schoolType')} · {t('supervisor.dashboard.role')}
           </p>
         </div>
       </header>
-
-      <div className="dash-grid">
-        <div className="dash-grid__col dash-grid__col--full">
-          <div className="dash-metrics">
-            <div className="dash-metric glass-card">
-              <div className="dash-metric__icon">👨‍🎓</div>
-              <div className="dash-metric__body">
-                <span className="dash-metric__label">Élèves suivis</span>
-                <h4 className="dash-metric__value">{students.length}</h4>
-              </div>
-            </div>
-            <div className="dash-metric glass-card">
-              <div className="dash-metric__icon">📋</div>
-              <div className="dash-metric__body">
-                <span className="dash-metric__label">Absences aujourd&apos;hui</span>
-                <h4 className="dash-metric__value">{absentToday}</h4>
-              </div>
-            </div>
-            <div className="dash-metric glass-card">
-              <div className="dash-metric__icon">⚠️</div>
-              <div className="dash-metric__body">
-                <span className="dash-metric__label">Incidents semaine</span>
-                <h4 className="dash-metric__value">{incidentsWeek}</h4>
-              </div>
-            </div>
-            <div className="dash-metric glass-card">
-              <div className="dash-metric__icon">📢</div>
-              <div className="dash-metric__body">
-                <span className="dash-metric__label">Annonces envoyées</span>
-                <h4 className="dash-metric__value">{sentAnnouncements.length}</h4>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="dash-grid__col dash-grid__col--main">
-          <GlassCard>
-            <h3 className="card-title">Incidents sévères récents</h3>
-            {severeIncidents.length === 0 ? (
-              <p className="empty-msg">Aucun incident sévère récent.</p>
-            ) : (
-              <ul className="news-list">
-                {severeIncidents.map((item) => (
-                  <li key={item.id}>
-                    <strong>{item.studentName}</strong>
-                    <span>{item.note}</span>
-                    <span className="status-pill status-pill--warning">{item.severity}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </GlassCard>
-
-          <GlassCard style={{ marginTop: '1rem' }}>
-            <h3 className="card-title">Taux d&apos;absentéisme par classe</h3>
-            <ul className="news-list">
-              {absenteeismByClass.map((item) => (
-                <li key={item.id}>
-                  <span>{item.name}</span>
-                  <span className="badge badge--muted">{item.absentCount} absent(s)</span>
-                  <span className="status-pill status-pill--overdue">{item.rate}%</span>
-                </li>
-              ))}
-            </ul>
-          </GlassCard>
-        </div>
-
-        <div className="dash-grid__col dash-grid__col--side">
-          <GlassCard>
-            <h3 className="card-title">Actions rapides</h3>
-            <ul className="quick-links">
-              <li>
-                <Link to="/supervisor/students">Nouvelle absence</Link>
-              </li>
-              <li>
-                <Link to="/supervisor/oversight">Nouvel incident</Link>
-              </li>
-              <li>
-                <Link to="/supervisor/announcements">Nouvelle annonce</Link>
-              </li>
-            </ul>
-          </GlassCard>
-
-          <GlassCard style={{ marginTop: '1rem' }}>
-            <h3 className="card-title">Performance annonces</h3>
-            {announcementPerformance.length === 0 ? (
-              <p className="empty-msg">Aucune annonce envoyée récemment.</p>
-            ) : (
-              <ul className="news-list">
-                {announcementPerformance.map((item) => (
-                  <li key={item.id}>
-                    <strong>{item.title}</strong>
-                    <span className="badge badge--muted">{item.recipients} destinataires</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </GlassCard>
-
-          <GlassCard style={{ marginTop: '1rem' }}>
-            <h3 className="card-title">Classes sous ma responsabilité</h3>
-            <ul className="children-cards">
-              {supervisedClasses.map((c) => (
-                <li key={c.id} className="children-cards__item glass-card">
-                  <div>
-                    <strong>{c.name}</strong>
-                    <p>{c.level}</p>
-                    <span className="text-muted">
-                      {students.filter((s) => s.class_id === c.id).length} élève(s)
-                    </span>
-                  </div>
-                  <Link to="/supervisor/students" className="btn btn--sm btn--primary">
-                    Suivre
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </GlassCard>
-
-          <GlassCard style={{ marginTop: '1rem' }}>
-            <h3 className="card-title">Annonces reçues</h3>
-            <ul className="news-list">
-              {receivedAnnouncements.slice(0, 3).map((a) => (
-                <li key={a.id}>
-                  <strong>{a.title}</strong>
-                  {a.priority === 'high' && <span className="status-pill status-pill--overdue">Urgent</span>}
-                </li>
-              ))}
-            </ul>
-            <Link to="/supervisor/announcements" className="link-more">
-              Communications →
-            </Link>
-          </GlassCard>
-        </div>
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))',
+        gap: '1rem',
+      }}>
+        {cards.map((c) => <KpiCard key={c.label} {...c} loading={loading} />)}
       </div>
     </div>
   );

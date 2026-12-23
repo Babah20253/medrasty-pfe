@@ -1,113 +1,158 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useSupervisor } from '../../context/SupervisorContext';
 import { useToast } from '../../context/ToastContext';
+import { useMe } from '../../context/MeContext';
+import { useLanguage } from '../../context/LanguageContext';
 import GlassCard from '../../components/GlassCard';
-import { EditIconButton } from '../../components/actions/RowActionButtons';
-import { ProfileRow } from '../../components/secretary/ProfilePanel';
 import ProfileAvatarUpload from '../../components/ProfileAvatarUpload';
+import { defaultInstitutionImage } from '../../utils/institutionImages';
+import { apiPatch, getCurrentUserId } from '../../utils/api';
+
+const API_BASE = (process.env.REACT_APP_API_URL || 'http://localhost:8000').replace(/\/$/, '');
+function toAbs(url) {
+  if (!url) return null;
+  if (url.startsWith('http') || url.startsWith('data:')) return url;
+  return `${API_BASE}${url.startsWith('/') ? '' : '/'}${url}`;
+}
 
 export default function SupervisorProfilePage() {
-  const { profile, school, supervisedClasses, updateProfile } = useSupervisor();
+  const { profile, school } = useSupervisor();
+  const { me, updateMe } = useMe();
   const { addToast } = useToast();
+  const { t } = useLanguage();
+  const navigate = useNavigate();
 
-  const [editing, setEditing] = useState(false);
-  const [form, setForm] = useState({
-    name: profile.name,
-    assignment: profile.assignment,
-    shift: profile.shift,
-    phone: profile.phone,
-    email: profile.email,
-  });
+  const [editingName, setEditingName] = useState(false);
+  const [saving, setSaving]           = useState(false);
+  const [name, setName]               = useState('');
+  const [localName, setLocalName]     = useState(null);
 
-  const submit = (e) => {
+  const displayName  = localName ?? me?.full_name ?? profile.name ?? t('supervisor.profilePage.role');
+  const avatarLetter = (displayName[0] || 'S').toUpperCase();
+
+  const startEdit = () => { setName(displayName); setEditingName(true); };
+  const cancelEdit = () => setEditingName(false);
+
+  const saveName = async (e) => {
     e.preventDefault();
-    updateProfile(form);
-    addToast('Profil mis à jour.');
-    setEditing(false);
+    if (!name.trim()) return;
+    setSaving(true);
+    try {
+      const userId = getCurrentUserId();
+      await apiPatch(`/api/accounts/users/${userId}/profile/`, { full_name: name.trim() });
+      setLocalName(name.trim());
+      updateMe({ full_name: name.trim() });
+      addToast(t('supervisor.profilePage.toastNameUpdated'));
+      setEditingName(false);
+    } catch (err) {
+      addToast(err?.message || t('supervisor.profilePage.errorUpdate'), 'error');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
     <div className="page">
       <header className="page-header">
-        <h1>Mon profil</h1>
-        <p className="page-header__sub">
-          Données professionnelles — {school.name}.
-        </p>
+        <div>
+          <h1>{t('supervisor.profilePage.title')}</h1>
+          <p className="page-header__sub">{t('supervisor.profilePage.subtitle')}</p>
+        </div>
       </header>
 
-      <div className="two-col-layout">
-        <GlassCard className="form-card">
-          <ProfileAvatarUpload letter={(profile.name || 'S')[0]} storageKey="medrasty_supervisor_photo" />
-          <div className="profile-panel__head" style={{ marginTop: '1rem' }}>
-            <h2>Informations surveillant</h2>
-            {!editing && <EditIconButton className="btn-icon--primary" onClick={() => setEditing(true)} />}
-          </div>
+      <div className="profile-layout">
 
-          {editing ? (
-            <form className="form-grid" onSubmit={submit}>
-              <label className="field">
-                <span>Nom</span>
-                <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-              </label>
-              <label className="field">
-                <span>Affectation</span>
-                <input
-                  value={form.assignment}
-                  onChange={(e) => setForm({ ...form, assignment: e.target.value })}
-                />
-              </label>
-              <label className="field">
-                <span>Créneau</span>
-                <select value={form.shift} onChange={(e) => setForm({ ...form, shift: e.target.value })}>
-                  <option value="Matin">Matin</option>
-                  <option value="Après-midi">Après-midi</option>
-                  <option value="Journée">Journée</option>
-                </select>
-              </label>
-              <label className="field">
-                <span>Téléphone</span>
-                <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-              </label>
-              <label className="field">
-                <span>Email</span>
-                <input
-                  type="email"
-                  value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                />
-              </label>
-              <div className="form-actions">
-                <button type="submit" className="btn btn--primary">
-                  Enregistrer
-                </button>
-                <button type="button" className="btn btn--ghost" onClick={() => setEditing(false)}>
-                  Annuler
-                </button>
-              </div>
-            </form>
-          ) : (
-            <dl className="profile-panel__dl">
-              <ProfileRow label="Nom" value={profile.name} />
-              <ProfileRow label="Affectation" value={profile.assignment} />
-              <ProfileRow label="Créneau" value={profile.shift} />
-              <ProfileRow label="Téléphone" value={profile.phone} />
-              <ProfileRow label="Email" value={profile.email} />
-              <ProfileRow label="Embauche" value={profile.hired_at} />
-            </dl>
+        {/* ── Carte avatar ── */}
+        <GlassCard className="profile-avatar-card">
+          <ProfileAvatarUpload letter={avatarLetter} />
+          <p className="profile-avatar-name">{displayName}</p>
+          <span className="badge badge--ok" style={{ marginTop: '0.25rem' }}>{t('supervisor.profilePage.role')}</span>
+          {toAbs(me?.school_logo) && (
+            <img
+              src={toAbs(me.school_logo)}
+              alt={me?.school_name || school?.name || ''}
+              className="profile-inst-logo"
+              onError={(e) => { e.currentTarget.src = defaultInstitutionImage(me?.school_type || school?.type); }}
+            />
           )}
+          <p className="profile-avatar-inst">{me?.school_name || school?.name || ''}</p>
         </GlassCard>
 
-        <GlassCard>
-          <h3 className="card-title">Classes supervisées</h3>
-          <ul className="news-list">
-            {supervisedClasses.map((c) => (
-              <li key={c.id}>
-                <strong>{c.name}</strong>
-                <span className="badge badge--muted">{c.level}</span>
-              </li>
-            ))}
-          </ul>
+        {/* ── Carte informations ── */}
+        <GlassCard className="profile-info-card">
+          <h2 className="profile-info-title">{t('supervisor.profilePage.personalInfo')}</h2>
+          <dl className="profile-dl">
+
+            {/* Nom — inline edit */}
+            <div className="profile-dl__row">
+              <dt>{t('supervisor.profilePage.fullName')}</dt>
+              <dd>
+                {editingName ? (
+                  <form onSubmit={saveName} style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
+                    <input
+                      className="search-input"
+                      style={{ flex: 1, minWidth: 0 }}
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      autoFocus
+                    />
+                    <button type="submit" className="btn btn--primary btn--sm" disabled={saving}>
+                      {saving ? t('supervisor.profilePage.btnSaving') : t('supervisor.profilePage.btnSave')}
+                    </button>
+                    <button type="button" className="btn btn--ghost btn--sm" onClick={cancelEdit} disabled={saving}>
+                      {t('supervisor.profilePage.btnCancel')}
+                    </button>
+                  </form>
+                ) : (
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                    {displayName}
+                    <button type="button" className="btn btn--ghost btn--sm" style={{ padding: '0.15rem 0.5rem', fontSize: '0.75rem' }} onClick={startEdit}>
+                      {t('supervisor.profilePage.btnEdit')}
+                    </button>
+                  </span>
+                )}
+              </dd>
+            </div>
+
+            {/* Téléphone */}
+            <div className="profile-dl__row">
+              <dt>{t('supervisor.profilePage.phone')}</dt>
+              <dd style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                {profile.phone || me?.phone || '—'}
+                <button type="button" className="btn btn--ghost btn--sm" style={{ padding: '0.15rem 0.5rem', fontSize: '0.75rem' }} onClick={() => navigate('/supervisor/changer-telephone')}>
+                  {t('supervisor.profilePage.btnEdit')}
+                </button>
+              </dd>
+            </div>
+
+            <div className="profile-dl__row">
+              <dt>{t('supervisor.profilePage.roleLabel')}</dt>
+              <dd><span className="badge badge--ok">{t('supervisor.profilePage.role')}</span></dd>
+            </div>
+
+            <div className="profile-dl__row">
+              <dt>{t('supervisor.profilePage.school')}</dt>
+              <dd style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                {toAbs(me?.school_logo) && (
+                  <img
+                    src={toAbs(me.school_logo)}
+                    alt=""
+                    style={{ width: 28, height: 28, objectFit: 'contain', borderRadius: 4, flexShrink: 0 }}
+                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                  />
+                )}
+                {me?.school_name || school?.name || '—'}
+              </dd>
+            </div>
+          </dl>
+
+          <hr style={{ margin: '1.25rem 0', borderColor: 'var(--border-color,rgba(0,0,0,0.08))' }} />
+          <button type="button" className="btn btn--ghost" onClick={() => navigate('/supervisor/changer-mot-de-passe')}>
+            {t('supervisor.profilePage.btnChangePassword')}
+          </button>
         </GlassCard>
+
       </div>
     </div>
   );

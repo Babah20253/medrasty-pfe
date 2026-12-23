@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useTeacher } from '../../context/TeacherContext';
 import { useToast } from '../../context/ToastContext';
+import { useLanguage } from '../../context/LanguageContext';
 import DataTable from '../../components/DataTable';
 import GlassCard from '../../components/GlassCard';
 import ClassSelector from '../../components/teacher/ClassSelector';
@@ -9,6 +10,7 @@ export default function TeacherHomeworkPage() {
   const { classes, selectedClass, profile, homework, classStudents, addHomework, reviewHomeworkSubmission } =
     useTeacher();
   const { addToast } = useToast();
+  const { t } = useLanguage();
 
   const [form, setForm] = useState({
     class_id: '',
@@ -33,11 +35,11 @@ export default function TeacherHomeworkPage() {
     e.preventDefault();
     const classId = form.class_id || selectedClass?.id;
     if (!classId || !form.title.trim() || !form.due_date) {
-      addToast('Classe, titre et date limite requis.', 'error');
+      addToast(t('teacher.homeworkPage.errorRequired'), 'error');
       return;
     }
     addHomework({ ...form, class_id: classId, subject: profile.subject });
-    addToast('Devoir créé et visible pour les élèves / parents.');
+    addToast(t('teacher.homeworkPage.toastCreated'));
     setForm({ class_id: '', title: '', description: '', due_date: '' });
   };
 
@@ -47,18 +49,18 @@ export default function TeacherHomeworkPage() {
       grade: review.grade,
       feedback: review.feedback,
     });
-    addToast('Correction enregistrée.');
+    addToast(t('teacher.homeworkPage.toastReviewSaved'));
     setExpandedId(null);
     setReview({ grade: '', feedback: '' });
   };
 
-  const listColumns = [
-    { key: 'title', label: 'Devoir' },
-    { key: 'class', label: 'Classe', render: (r) => classes.find((c) => c.id === r.class_id)?.name },
-    { key: 'due_date', label: 'À rendre le' },
+  const listColumns = useMemo(() => [
+    { key: 'title', label: t('teacher.homeworkPage.colTitle') },
+    { key: 'class', label: t('teacher.homeworkPage.colClass'), render: (r) => classes.find((c) => c.id === r.class_id)?.name },
+    { key: 'due_date', label: t('teacher.homeworkPage.colDueDate') },
     {
       key: 'submissions',
-      label: 'Rendus',
+      label: t('teacher.homeworkPage.colSubmissions'),
       render: (r) => {
         const done = r.submissions.filter((s) => s.status === 'submitted' || s.status === 'graded').length;
         return `${done}/${r.submissions.length}`;
@@ -73,26 +75,26 @@ export default function TeacherHomeworkPage() {
           className="btn btn--sm btn--ghost"
           onClick={() => setExpandedId(expandedId === r.id ? null : r.id)}
         >
-          {expandedId === r.id ? 'Fermer' : 'Corriger'}
+          {expandedId === r.id ? t('teacher.homeworkPage.btnClose') : t('teacher.homeworkPage.btnCorrect')}
         </button>
       ),
     },
-  ];
+  ], [t, classes, expandedId]);
 
   return (
     <div className="page">
       <header className="page-header">
-        <h1>Devoirs & travaux</h1>
+        <h1>{t('teacher.homeworkPage.title')}</h1>
         <p className="page-header__sub">
-          Créer des devoirs et corriger les rendus des élèves.
+          {t('teacher.homeworkPage.subtitle')}
         </p>
       </header>
 
       <GlassCard className="form-card">
-        <h2>Créer un devoir</h2>
+        <h2>{t('teacher.homeworkPage.formTitle')}</h2>
         <form className="form-grid" onSubmit={submitCreate}>
           <label className="field">
-            <span>Classe</span>
+            <span>{t('teacher.homeworkPage.labelClass')}</span>
             <select
               value={form.class_id || selectedClass?.id || ''}
               onChange={(e) => setForm({ ...form, class_id: e.target.value })}
@@ -105,11 +107,11 @@ export default function TeacherHomeworkPage() {
             </select>
           </label>
           <label className="field">
-            <span>Titre</span>
+            <span>{t('teacher.homeworkPage.labelTitle')}</span>
             <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
           </label>
           <label className="field">
-            <span>Date limite</span>
+            <span>{t('teacher.homeworkPage.labelDueDate')}</span>
             <input
               type="date"
               value={form.due_date}
@@ -117,7 +119,7 @@ export default function TeacherHomeworkPage() {
             />
           </label>
           <label className="field field--full">
-            <span>Consignes</span>
+            <span>{t('teacher.homeworkPage.labelInstructions')}</span>
             <textarea
               rows={3}
               value={form.description}
@@ -125,14 +127,14 @@ export default function TeacherHomeworkPage() {
             />
           </label>
           <button type="submit" className="btn btn--primary">
-            Publier le devoir
+            {t('teacher.homeworkPage.btnPublish')}
           </button>
         </form>
       </GlassCard>
 
       <ClassSelector className="child-selector--spaced" />
 
-      <DataTable columns={listColumns} rows={classHomework} emptyMessage="Aucun devoir." />
+      <DataTable columns={listColumns} rows={classHomework} emptyMessage={t('teacher.homeworkPage.emptyMessage')} />
 
       {expandedId && (
         <GlassCard style={{ marginTop: '1rem' }}>
@@ -149,13 +151,13 @@ export default function TeacherHomeworkPage() {
                       <div>
                         <strong>{studentName(sub.student_id)}</strong>
                         <p>
-                          Statut :{' '}
+                          {t('teacher.homeworkPage.statusLabel')}{' '}
                           <span className={`status-pill status-pill--${sub.status === 'graded' ? 'paid' : sub.status === 'submitted' ? 'pending' : 'inactive'}`}>
                             {sub.status === 'graded'
-                              ? `Noté ${sub.grade}/20`
+                              ? `${t('teacher.homeworkPage.statusGraded').replace('{grade}', sub.grade)}`
                               : sub.status === 'submitted'
-                                ? 'Rendu — à corriger'
-                                : 'En attente'}
+                                ? t('teacher.homeworkPage.statusSubmitted')
+                                : t('teacher.homeworkPage.statusPending')}
                           </span>
                         </p>
                         {sub.feedback && <em>{sub.feedback}</em>}
@@ -164,12 +166,12 @@ export default function TeacherHomeworkPage() {
                         <div className="inline-add">
                           <input
                             type="number"
-                            placeholder="Note"
+                            placeholder={t('teacher.homeworkPage.placeholderGrade')}
                             value={review.grade}
                             onChange={(e) => setReview({ ...review, grade: e.target.value })}
                           />
                           <input
-                            placeholder="Commentaire"
+                            placeholder={t('teacher.homeworkPage.placeholderComment')}
                             value={review.feedback}
                             onChange={(e) => setReview({ ...review, feedback: e.target.value })}
                           />
@@ -178,7 +180,7 @@ export default function TeacherHomeworkPage() {
                             className="btn btn--sm btn--primary"
                             onClick={() => saveReview(hw.id, sub.student_id)}
                           >
-                            Enregistrer
+                            {t('teacher.homeworkPage.btnSaveReview')}
                           </button>
                         </div>
                       )}

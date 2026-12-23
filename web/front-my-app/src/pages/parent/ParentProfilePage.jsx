@@ -1,135 +1,188 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useParent } from '../../context/ParentContext';
 import { useToast } from '../../context/ToastContext';
+import { useMe } from '../../context/MeContext';
+import { useLanguage } from '../../context/LanguageContext';
 import GlassCard from '../../components/GlassCard';
-import { ProfileRow } from '../../components/secretary/ProfilePanel';
-import { EditIconButton } from '../../components/actions/RowActionButtons';
 import ProfileAvatarUpload from '../../components/ProfileAvatarUpload';
+import { defaultInstitutionImage } from '../../utils/institutionImages';
+import { apiPatch, getCurrentUserId } from '../../utils/api';
+
+const API_BASE = (process.env.REACT_APP_API_URL || 'http://localhost:8000').replace(/\/$/, '');
+function toAbs(url) {
+  if (!url) return null;
+  if (url.startsWith('http') || url.startsWith('data:')) return url;
+  return `${API_BASE}${url.startsWith('/') ? '' : '/'}${url}`;
+}
 
 export default function ParentProfilePage() {
-  const { profile, myChildren, school, updateProfile } = useParent();
+  const { myChildren, school } = useParent();
+  const { me, updateMe } = useMe();
   const { addToast } = useToast();
+  const { t } = useLanguage();
+  const navigate = useNavigate();
 
-  const [form, setForm] = useState({
-    first_name: profile.first_name,
-    last_name: profile.last_name,
-    phone: profile.phone,
-    email: profile.email,
-    address: profile.address,
-  });
-  const [editing, setEditing] = useState(false);
+  const isUniversity = (me?.school_type || school?.type) === 'university';
 
-  const submit = (e) => {
+  const [editingName, setEditingName] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [name, setName] = useState('');
+  const [localName, setLocalName] = useState(null);
+
+  const displayName  = localName ?? me?.full_name ?? me?.phone ?? t('parent.profilePage.roleLabel');
+  const avatarLetter = (displayName[0] || 'P').toUpperCase();
+
+  const startEdit = () => { setName(displayName); setEditingName(true); };
+  const cancelEdit = () => setEditingName(false);
+
+  const saveName = async (e) => {
     e.preventDefault();
-    if (!form.phone.trim()) {
-      addToast('Le téléphone est requis pour les urgences.', 'error');
-      return;
+    if (!name.trim()) return;
+    setSaving(true);
+    try {
+      const userId = getCurrentUserId();
+      await apiPatch(`/api/accounts/users/${userId}/profile/`, { full_name: name.trim() });
+      setLocalName(name.trim());
+      updateMe({ full_name: name.trim() });
+      addToast(t('parent.profilePage.toastNameUpdated'));
+      setEditingName(false);
+    } catch (err) {
+      addToast(err?.message || t('parent.profilePage.toastUpdateError'), 'error');
+    } finally {
+      setSaving(false);
     }
-    updateProfile(form);
-    addToast('Profil mis à jour.');
-    setEditing(false);
   };
 
   return (
     <div className="page">
       <header className="page-header">
-        <h1>Mon profil</h1>
-        <p className="page-header__sub">
-          Consultez et mettez à jour vos coordonnées — {school.name}.
-        </p>
+        <div>
+          <h1>{t('parent.profilePage.title')}</h1>
+          <p className="page-header__sub">
+            {t('parent.profilePage.subtitle')} — {me?.school_name || school?.name || ''}
+          </p>
+        </div>
       </header>
 
-      <div className="two-col-layout">
-        <GlassCard className="form-card">
-          <ProfileAvatarUpload letter={(profile.first_name || 'P')[0]} storageKey="medrasty_parent_photo" />
-          <div className="profile-panel__head" style={{ marginTop: '1rem' }}>
-            <h2>Informations personnelles</h2>
-            {!editing && <EditIconButton className="btn-icon--primary" onClick={() => setEditing(true)} />}
-          </div>
+      <div className="profile-layout">
+        {/* ── Colonne gauche : avatar + institution ── */}
+        <GlassCard className="profile-avatar-card">
+          <ProfileAvatarUpload letter={avatarLetter} />
+          <p className="profile-avatar-name">{displayName}</p>
+          <span className="badge badge--ok" style={{ marginTop: '0.25rem' }}>{t('parent.profilePage.roleLabel')}</span>
 
-          {editing ? (
-            <form className="form-grid" onSubmit={submit}>
-              <label className="field">
-                <span>Prénom</span>
-                <input
-                  value={form.first_name}
-                  onChange={(e) => setForm({ ...form, first_name: e.target.value })}
-                />
-              </label>
-              <label className="field">
-                <span>Nom</span>
-                <input
-                  value={form.last_name}
-                  onChange={(e) => setForm({ ...form, last_name: e.target.value })}
-                />
-              </label>
-              <label className="field">
-                <span>Téléphone</span>
-                <input
-                  value={form.phone}
-                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                />
-              </label>
-              <label className="field">
-                <span>Email</span>
-                <input
-                  type="email"
-                  value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                />
-              </label>
-              <label className="field field--full">
-                <span>Adresse</span>
-                <input
-                  value={form.address}
-                  onChange={(e) => setForm({ ...form, address: e.target.value })}
-                />
-              </label>
-              <div className="form-actions">
-                <button type="submit" className="btn btn--primary">
-                  Enregistrer
-                </button>
-                <button
-                  type="button"
-                  className="btn btn--ghost"
-                  onClick={() => {
-                    setEditing(false);
-                    setForm({
-                      first_name: profile.first_name,
-                      last_name: profile.last_name,
-                      phone: profile.phone,
-                      email: profile.email,
-                      address: profile.address,
-                    });
-                  }}
-                >
-                  Annuler
-                </button>
-              </div>
-            </form>
-          ) : (
-            <dl className="profile-panel__dl">
-              <ProfileRow label="Prénom" value={profile.first_name} />
-              <ProfileRow label="Nom" value={profile.last_name} />
-              <ProfileRow label="Téléphone" value={profile.phone} />
-              <ProfileRow label="Email" value={profile.email || '—'} />
-              <ProfileRow label="Adresse" value={profile.address} />
-            </dl>
+          {toAbs(me?.school_logo) && (
+            <img
+              src={toAbs(me.school_logo)}
+              alt={me?.school_name || school?.name || ''}
+              className="profile-inst-logo"
+              onError={(e) => {
+                e.currentTarget.src = defaultInstitutionImage(me?.school_type || school?.type);
+              }}
+            />
           )}
+          <p className="profile-avatar-inst">{me?.school_name || school?.name || ''}</p>
         </GlassCard>
 
-        <GlassCard>
-          <h2 className="card-title">Enfants associés</h2>
-          <ul className="news-list">
-            {myChildren.map((c) => (
-              <li key={c.id}>
-                <strong>
-                  {c.first_name} {c.last_name}
-                </strong>
-                <span className="badge badge--muted">{c.section}</span>
-              </li>
-            ))}
-          </ul>
+        {/* ── Colonne droite : informations ── */}
+        <GlassCard className="profile-info-card">
+          <h2 className="profile-info-title">{t('parent.profilePage.infoTitle')}</h2>
+          <dl className="profile-dl">
+
+            {/* Nom complet — édition inline */}
+            <div className="profile-dl__row">
+              <dt>{t('parent.profilePage.fullName')}</dt>
+              <dd>
+                {editingName ? (
+                  <form
+                    onSubmit={saveName}
+                    style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}
+                  >
+                    <input
+                      className="search-input"
+                      style={{ flex: 1, minWidth: 0 }}
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      autoFocus
+                    />
+                    <button type="submit" className="btn btn--primary btn--sm" disabled={saving}>
+                      {saving ? t('parent.profilePage.saving') : t('parent.profilePage.saveBtn')}
+                    </button>
+                    <button type="button" className="btn btn--ghost btn--sm" onClick={cancelEdit} disabled={saving}>
+                      {t('parent.profilePage.cancelBtn')}
+                    </button>
+                  </form>
+                ) : (
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                    {me?.full_name || '—'}
+                    <button
+                      type="button"
+                      className="btn btn--ghost btn--sm"
+                      style={{ padding: '0.15rem 0.5rem', fontSize: '0.75rem' }}
+                      onClick={startEdit}
+                    >
+                      {t('parent.profilePage.editBtn')}
+                    </button>
+                  </span>
+                )}
+              </dd>
+            </div>
+
+            {/* Téléphone */}
+            <div className="profile-dl__row">
+              <dt>{t('parent.profilePage.phone')}</dt>
+              <dd style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                {me?.phone || '—'}
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--sm"
+                  style={{ padding: '0.15rem 0.5rem', fontSize: '0.75rem' }}
+                  onClick={() => navigate('/parent/changer-telephone')}
+                >
+                  {t('parent.profilePage.editBtn')}
+                </button>
+              </dd>
+            </div>
+
+            <div className="profile-dl__row">
+              <dt>{t('parent.profilePage.role')}</dt>
+              <dd><span className="badge badge--ok">{t('parent.profilePage.roleLabel')}</span></dd>
+            </div>
+
+            <div className="profile-dl__row">
+              <dt>{t('parent.profilePage.school')}</dt>
+              <dd>{me?.school_name || school?.name || '—'}</dd>
+            </div>
+
+            {/* Enfants associés — école uniquement */}
+            {!isUniversity && myChildren.length > 0 && (
+              <div className="profile-dl__row">
+                <dt>{t('parent.profilePage.children')}</dt>
+                <dd>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                    {myChildren.map((c) => (
+                      <span key={c.id} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                        <strong>{c.first_name} {c.last_name}</strong>
+                        {c.class_name && (
+                          <span className="badge badge--muted">{c.class_name}</span>
+                        )}
+                      </span>
+                    ))}
+                  </div>
+                </dd>
+              </div>
+            )}
+          </dl>
+
+          <hr style={{ margin: '1.25rem 0', borderColor: 'var(--border-color,rgba(0,0,0,0.08))' }} />
+          <button
+            type="button"
+            className="btn btn--ghost"
+            onClick={() => navigate('/parent/changer-mot-de-passe')}
+          >
+            {t('parent.profilePage.changePassword')}
+          </button>
         </GlassCard>
       </div>
     </div>
